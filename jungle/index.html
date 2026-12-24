@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jungle background</title>
+    <link rel="stylesheet" href="jungle.css" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, sans-serif;
+        color: #3f4a43;
+        background: #ecf2e6;
+      }
+      main {
+        position: relative;
+        z-index: 10;
+        max-width: 36rem;
+        margin: 0 auto;
+        padding: 30vh 16px 4rem;
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.8rem, 5vw, 2.6rem);
+      }
+      p {
+        margin: 0 0 1.5rem;
+        line-height: 1.5;
+      }
+      .back {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10;
+        color: inherit;
+        font-size: 0.9rem;
+        text-decoration: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.7);
+      }
+      .back:hover {
+        background: #fff;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        border: 1px solid #9bbca4;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.7);
+        color: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #fff;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.75;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="../index.html">← All backgrounds</a>
+    <main>
+      <h1>Jungle background</h1>
+      <p>A calm, slowly moving pastel jungle drawn with CSS. Every reload picks a new layout.</p>
+      <div class="controls">
+        <button type="button" id="again">New layout</button>
+        <button type="button" id="toggle">Remove</button>
+        <output id="seed"></output>
+      </div>
+    </main>
+
+    <script src="jungle.js"></script>
+    <script>
+      // ?seed=42 in the address bar shows the same layout every time.
+      const fromUrl = Number(new URLSearchParams(location.search).get("seed"));
+      let jungle = null;
+      const seedOut = document.getElementById("seed");
+      const toggle = document.getElementById("toggle");
+
+      function show(seed) {
+        jungle?.remove();
+        jungle = mountJungle(document.body, seed === undefined ? {} : { seed });
+        seedOut.textContent = `seed ${jungle.seed}`;
+        toggle.textContent = "Remove";
+      }
+
+      document.getElementById("again").addEventListener("click", () => show());
+      toggle.addEventListener("click", () => {
+        if (jungle) {
+          jungle.remove();
+          jungle = null;
+          seedOut.textContent = "";
+          toggle.textContent = "Show";
+        } else {
+          show();
+        }
+      });
+
+      show(Number.isInteger(fromUrl) && fromUrl > 0 ? fromUrl : undefined);
+    </script>
+  </body>
+</html>
