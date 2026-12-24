@@ -1,0 +1,1105 @@
+/* Pastel ski slope background, CSS only (no images). Built by ski-slope.js; every class starts
+   with sk-. Motion uses transform/opacity (cheap to animate) and is slow on purpose: the skiers
+   float over the kicker in slow motion. */
+
+.sk-scene {
+  /* One size unit for everything: about 1px on a laptop, smaller on narrow screens. */
+  --unit: clamp(0.4px, 0.068vw, 1.05px);
+  --u: var(--unit);
+  --snow-1: #f0f3f7;
+  --snow-2: #e7edf2;
+  --snow-3: #dfe6ee;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #e2e9f1 0%, #ecf0f4 48%, #f5f0e9 100%);
+}
+
+/* Things that sit against one screen edge; on the right they are mirrored to face the middle. */
+.sk-side-left { left: var(--x, 0); }
+.sk-side-right { right: var(--x, 0); scale: -1 1; }
+
+/* ---- sky ------------------------------------------------------------------ */
+
+.sk-sun {
+  position: absolute;
+  top: -18vmin;
+  right: 10%;
+  width: 60vmin;
+  height: 60vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 244 222 / 0.9) 0%, rgb(255 244 222 / 0.35) 40%, transparent 70%);
+  animation: sk-breathe 18s ease-in-out infinite alternate;
+}
+
+@keyframes sk-breathe {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+.sk-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: calc(var(--w) * 0.36);
+  background:
+    radial-gradient(ellipse 30% 48% at 30% 62%, rgb(255 255 255 / 0.8) 60%, transparent 72%),
+    radial-gradient(ellipse 26% 56% at 52% 46%, rgb(255 255 255 / 0.85) 60%, transparent 72%),
+    radial-gradient(ellipse 28% 42% at 74% 64%, rgb(255 255 255 / 0.75) 60%, transparent 72%),
+    radial-gradient(ellipse 48% 26% at 50% 78%, rgb(255 255 255 / 0.7) 60%, transparent 72%);
+  opacity: 0.85;
+  animation: sk-cloud var(--dur) ease-in-out var(--d) infinite alternate;
+}
+
+@keyframes sk-cloud {
+  from { transform: translateX(-5vw); }
+  to { transform: translateX(5vw); }
+}
+
+/* Soft snowflakes drifting down. */
+.sk-flake {
+  position: absolute;
+  left: var(--x);
+  top: -3%;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 0 3px rgb(160 178 196 / 0.45);
+  opacity: 0;
+  animation: sk-fall var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate(2vw, 55vh); }
+  90% { opacity: 0.8; }
+  100% { transform: translate(-1vw, 108vh); opacity: 0; }
+}
+
+/* ---- mountains (ridge shapes come from the layout) ------------------------- */
+
+.sk-range {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+/* Snow covers the upper part of every peak. */
+.sk-range-far {
+  bottom: 36%;
+  height: 34%;
+  background: linear-gradient(#f1f4f7 0%, #ebeff4 28%, #d2dbe6 44%, #c9d3df 100%);
+  opacity: 0.9;
+}
+
+.sk-range-near {
+  bottom: 30%;
+  height: 24%;
+  background: linear-gradient(#ecf0f5 0%, #e1e8ef 26%, #c8d3dc 50%, #c1cdd7 100%);
+}
+
+.sk-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28%;
+  height: 14%;
+  background: linear-gradient(transparent, rgb(255 255 255 / 0.5) 60%, transparent);
+  animation: sk-breathe 24s ease-in-out infinite alternate-reverse;
+}
+
+/* ---- chairlift --------------------------------------------------------------- */
+
+/* The cable rises from its base toward the screen edge; chairs ride up it on a loop. */
+.sk-lift {
+  position: absolute;
+  bottom: 32%;
+  width: 0;
+  height: 0;
+}
+.sk-lift.sk-side-left { left: 24%; right: auto; scale: -1 1; }
+.sk-lift.sk-side-right { left: auto; right: 24%; scale: 1 1; }
+
+.sk-cable {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 27vw;
+  height: 1px;
+  background: #a9b3bd;
+  transform-origin: 0 50%;
+  rotate: -22deg;
+}
+
+/* Towers hang straight down from the cable and fade into the slope. */
+.sk-tower {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 7vw;
+  background: linear-gradient(#a3adb7, transparent);
+  transform-origin: 50% 0;
+  rotate: 22deg;
+}
+.sk-tower-1 { left: 12%; }
+.sk-tower-2 { left: 48%; }
+.sk-tower-3 { left: 84%; }
+
+.sk-chair-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
+  animation: sk-chair var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-chair {
+  0% { translate: 0 0; opacity: 0; }
+  6%, 94% { opacity: 1; }
+  100% { translate: 100% 0; opacity: 0; }
+}
+
+/* Hanger, seat and back rest, always upright. */
+.sk-chair {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: calc(var(--u) * 13);
+  background: #9aa4ae;
+  transform-origin: 50% 0;
+  rotate: 22deg;
+}
+.sk-chair::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u) * -6);
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 2.5);
+  border-radius: calc(var(--u) * 1.2);
+  background: #8f9aa5;
+}
+.sk-chair::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--u) * -6);
+  width: calc(var(--u) * 2.5);
+  height: calc(var(--u) * 8);
+  border-radius: calc(var(--u) * 1.2);
+  background: #8f9aa5;
+}
+
+/* ---- hills, pines and the snowfield ------------------------------------------ */
+
+.sk-hills,
+.sk-field {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  bottom: 0;
+  animation: sk-drift var(--dur) ease-in-out infinite alternate;
+}
+
+/* Each band: two offset rows of soft bumps on top, then a solid fill under them. */
+.sk-hills {
+  --dur: 44s;
+  --snow: #e3e9f0;
+  height: 34%;
+  background:
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--snow) 98%, transparent) 0 0 / 420px 120px repeat-x,
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--snow) 98%, transparent) 210px 18px / 520px 140px repeat-x,
+    linear-gradient(var(--snow), var(--snow)) 0 100px / 100% 100% no-repeat;
+}
+
+.sk-field {
+  --dur: 32s;
+  --snow: #dde5ed;
+  height: 12%;
+  background:
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--snow) 98%, transparent) 0 0 / 300px 50px repeat-x,
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--snow) 98%, transparent) 140px 10px / 380px 60px repeat-x,
+    linear-gradient(var(--snow), var(--snow)) 0 40px / 100% 100% no-repeat;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sk-drift {
+  from { transform: translateX(-12px); }
+  to { transform: translateX(12px); }
+}
+
+.sk-pine,
+.sk-big-pine {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--b);
+  width: calc(var(--h) * 0.56);
+  height: var(--h);
+  translate: -50% 0;
+}
+
+/* Three stacked tiers with snow resting on each. */
+.sk-pine::before,
+.sk-big-pine::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 8%;
+  clip-path: polygon(50% 0, 70% 30%, 61% 30%, 84% 60%, 72% 60%, 100% 100%, 0 100%, 28% 60%, 16% 60%, 39% 30%, 30% 30%);
+  background:
+    linear-gradient(#f4f6f9 0 9%, transparent 13% 30%, #f1f4f7 30% 37%, transparent 41% 60%, #f1f4f7 60% 66%, transparent 70%),
+    linear-gradient(100deg, color-mix(in oklab, var(--c) 82%, white), var(--c) 55%);
+}
+
+.sk-pine::after,
+.sk-big-pine::after {
+  content: "";
+  position: absolute;
+  left: 44%;
+  bottom: 0;
+  width: 12%;
+  height: 12%;
+  background: #c9bfae;
+}
+
+/* ---- calm middle: a soft haze where page content sits, so text never competes with the scene */
+
+.sk-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40% 46% at 50% 52%, rgb(246 247 249 / 0.62), rgb(246 247 249 / 0.3) 60%, transparent 100%);
+}
+
+/* ==== the ski hill ==== */
+
+/* 440u wide, 190u tall, highest at the screen edge. Its outline (and the kicker bump at
+   150–194u) matches the skier path in sk-ride-*; both come from one curve. */
+.sk-slope {
+  --u: calc(var(--unit) * var(--s));
+  position: absolute;
+  bottom: 8%;
+  width: calc(var(--u) * 440);
+  height: calc(var(--u) * 190);
+}
+.sk-slope.sk-side-left { left: 0; }
+.sk-slope.sk-side-right { right: 0; }
+
+.sk-hill,
+.sk-hill-rim {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 0% 0%, 4.5% 0.5%, 9.1% 2%, 13.6% 4.5%, 18.2% 7.9%, 22.7% 12.2%, 27.3% 17.3%, 31.8% 23%, 35.5% 27.6%, 37.3% 28.9%, 39.1% 29.2%, 40.9% 28.5%, 41.6% 31.2%, 42.7% 35.5%, 44.1% 40.8%, 45.5% 42.9%, 50% 50%, 54.5% 57.1%, 59.1% 64.1%, 63.6% 70.8%, 68.2% 77%, 72.7% 82.7%, 77.3% 87.8%, 81.8% 92.1%, 86.4% 95.5%, 90.9% 98%, 95.5% 99.5%, 100% 100%);
+  background:
+    radial-gradient(ellipse 60% 40% at 25% 10%, rgb(255 255 255 / 0.6), transparent 70%),
+    linear-gradient(180deg, #f4f6f9, var(--snow-1) 40%, #e4eaf0);
+}
+
+/* A soft blue edge along the top of the hill, so snow stands out against snow. */
+.sk-hill-rim {
+  translate: 0 calc(var(--u) * -3);
+  background: linear-gradient(180deg, #cdd8e3, #d9e2eb);
+}
+
+/* Snow spray where the skier lands. */
+.sk-spray {
+  position: absolute;
+  left: calc(var(--u) * 278);
+  bottom: calc(var(--u) * 37);
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 22);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(255 255 255 / 0.95) 0%, rgb(255 255 255 / 0.5) 45%, transparent 70%);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: sk-spray var(--dur) ease-out var(--d) infinite;
+}
+
+@keyframes sk-spray {
+  0%, 31.5% { opacity: 0; scale: 0.4; }
+  33% { opacity: 0.9; scale: 0.7; }
+  41%, 100% { opacity: 0; scale: 1.7; }
+}
+
+/* ==== skiers ==== */
+
+/* Three layers share one loop (--dur): .sk-rider moves along x and fades in/out, .sk-air moves
+   along y, .sk-lean tilts with the slope. Path (u): start on the flat top at the screen edge,
+   ski down the curve, pop off the kicker lip at 180, land at 300 and fade out by 410. */
+.sk-rider {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  animation: sk-ride-x var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-ride-x {
+  0% { translate: calc(var(--u) * -30) 0; opacity: 0; }
+  4%, 37% { opacity: 1; }
+  6% { translate: calc(var(--u) * 20) 0; }
+  8% { translate: calc(var(--u) * 41.7) 0; }
+  10% { translate: calc(var(--u) * 63.3) 0; }
+  12% { translate: calc(var(--u) * 85) 0; }
+  14% { translate: calc(var(--u) * 106.7) 0; }
+  16% { translate: calc(var(--u) * 128.3) 0; }
+  18% { translate: calc(var(--u) * 150) 0; }
+  19% { translate: calc(var(--u) * 160) 0; }
+  20% { translate: calc(var(--u) * 170) 0; }
+  21% { translate: calc(var(--u) * 180) 0; }
+  32% { translate: calc(var(--u) * 300) 0; }
+  33.5% { translate: calc(var(--u) * 318.3) 0; }
+  35% { translate: calc(var(--u) * 336.7) 0; }
+  36.5% { translate: calc(var(--u) * 355) 0; }
+  38% { translate: calc(var(--u) * 373.3) 0; }
+  39.5% { translate: calc(var(--u) * 391.7) 0; }
+  41%, 100% { translate: calc(var(--u) * 410) 0; opacity: 0; }
+}
+
+.sk-air {
+  position: absolute;
+  animation: sk-ride-y var(--dur) linear var(--d) infinite;
+}
+
+/* Rise eases out and the fall eases in, so the flight reads as an arc. */
+@keyframes sk-ride-y {
+  0% { translate: 0 calc(var(--u) * -190); }
+  6% { translate: 0 calc(var(--u) * -189); }
+  8% { translate: 0 calc(var(--u) * -185.8); }
+  10% { translate: 0 calc(var(--u) * -180.5); }
+  12% { translate: 0 calc(var(--u) * -173); }
+  14% { translate: 0 calc(var(--u) * -163.8); }
+  16% { translate: 0 calc(var(--u) * -152.8); }
+  18% { translate: 0 calc(var(--u) * -140.5); }
+  19% { translate: 0 calc(var(--u) * -136); }
+  20% { translate: 0 calc(var(--u) * -134.4); }
+  21% { translate: 0 calc(var(--u) * -135.8); animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+  24.5% { translate: 0 calc(var(--u) * -153.8); animation-timing-function: cubic-bezier(0.35, 0, 0.7, 0.6); }
+  32% { translate: 0 calc(var(--u) * -43.6); }
+  33.5% { translate: 0 calc(var(--u) * -33.6); }
+  35% { translate: 0 calc(var(--u) * -24.7); }
+  36.5% { translate: 0 calc(var(--u) * -17); }
+  38% { translate: 0 calc(var(--u) * -10.6); }
+  39.5% { translate: 0 calc(var(--u) * -5.6); }
+  41%, 100% { translate: 0 calc(var(--u) * -2.2); }
+}
+
+.sk-lean {
+  position: absolute;
+  animation: sk-ride-lean var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-ride-lean {
+  0% { rotate: 0deg; }
+  6% { rotate: 5.5deg; }
+  8% { rotate: 11.2deg; }
+  10% { rotate: 16.5deg; }
+  12% { rotate: 21.1deg; }
+  14% { rotate: 25.1deg; }
+  16% { rotate: 28.3deg; }
+  18% { rotate: 30.8deg; }
+  19% { rotate: 17deg; }
+  20% { rotate: 0.8deg; }
+  21% { rotate: -15.8deg; animation-timing-function: ease-in-out; }
+  26% { rotate: 4deg; animation-timing-function: ease-in-out; }
+  32% { rotate: 29.7deg; }
+  33.5% { rotate: 27.4deg; }
+  35% { rotate: 24.5deg; }
+  36.5% { rotate: 21.1deg; }
+  38% { rotate: 17.3deg; }
+  39.5% { rotate: 12.9deg; }
+  41%, 100% { rotate: 8.2deg; }
+}
+
+/* ---- tricks (all in the air, between 22% and 31% of the loop) --------------- */
+
+.sk-flip {
+  position: absolute;
+  transform-origin: 0 calc(var(--u) * -26);
+}
+
+.sk-rider .sk-trick-backflip {
+  animation: sk-backflip var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes sk-backflip {
+  0%, 22% { rotate: 0deg; }
+  31%, 100% { rotate: -360deg; }
+}
+
+/* A flat spin: from the side it looks like turning away and back. */
+.sk-rider .sk-trick-three-sixty {
+  animation: sk-spin var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes sk-spin {
+  0%, 22% { scale: 1 1; }
+  24.25% { scale: 0.08 1; }
+  26.5% { scale: -1 1; }
+  28.75% { scale: -0.08 1; }
+  31%, 100% { scale: 1 1; }
+}
+
+/* Daffy and grab: limbs swing out by --pose (set per limb by ski-slope.js) and back. */
+.sk-rider .sk-posed {
+  animation: sk-pose var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes sk-pose {
+  0%, 22.5% { rotate: 0deg; }
+  25.5%, 28% { rotate: var(--pose); }
+  31%, 100% { rotate: 0deg; }
+}
+
+/* ---- skier parts ------------------------------------------------------------ */
+
+/* A bone or pole: starts at its own left-middle point and turns around it. The rounded fill
+   reaches half a thickness past both ends, so joints look like smooth round knuckles. */
+.sk-stick {
+  position: absolute;
+  width: var(--len);
+  height: var(--t);
+  margin-top: calc(var(--t) / -2);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+}
+.sk-stick::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--t) / -2);
+  border-radius: 999px;
+  background: var(--c);
+}
+
+.sk-torso { --c: var(--jacket); }
+.sk-upper,
+.sk-fore { --c: color-mix(in oklab, var(--jacket) 88%, #8f8070); }
+.sk-thigh,
+.sk-shin { --c: var(--pants); }
+.sk-leg-far,
+.sk-leg-far .sk-shin { --c: color-mix(in oklab, var(--pants) 80%, #5a616a); }
+.sk-pole { --c: #9aa4ae; }
+
+.sk-mitt {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: calc(var(--u) * 5.5);
+  height: calc(var(--u) * 5.5);
+  margin: calc(var(--u) * -2.75) 0 0 calc(var(--u) * -2);
+  border-radius: 50%;
+  background: var(--hat);
+}
+
+/* The ski hangs off the foot, turned back to level. */
+.sk-ski {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: rotate(var(--a));
+}
+
+.sk-ski-board {
+  position: absolute;
+  left: calc(var(--u) * -22);
+  top: calc(var(--u) * 2);
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 2.4);
+  border-radius: calc(var(--u) * 1.2);
+  background: var(--skis);
+}
+/* Upturned tip. */
+.sk-ski-board::after {
+  content: "";
+  position: absolute;
+  left: calc(100% - var(--u) * 1.5);
+  top: 0;
+  width: calc(var(--u) * 6);
+  height: 100%;
+  border-radius: calc(var(--u) * 1.2);
+  background: inherit;
+  transform-origin: 0 50%;
+  rotate: -32deg;
+}
+
+.sk-boot {
+  position: absolute;
+  left: calc(var(--u) * -4);
+  top: calc(var(--u) * -2.5);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 5);
+  border-radius: 40% 60% 20% 20%;
+  background: #8a939c;
+}
+
+/* Face, knitted beanie with a pompom, and goggles. */
+.sk-head {
+  position: absolute;
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  border-radius: 50%;
+  background: var(--skin);
+  transform: rotate(var(--a));
+}
+.sk-head::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -1.5) calc(var(--u) * -1.2) 50% calc(var(--u) * -1.5);
+  border-radius: 50% 50% 15% 15% / 80% 80% 20% 20%;
+  background:
+    linear-gradient(transparent 68%, rgb(255 255 255 / 0.35) 68%),
+    var(--hat);
+}
+
+.sk-pompom {
+  position: absolute;
+  top: calc(var(--u) * -6);
+  left: calc(var(--u) * 3);
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--hat) 70%, white);
+}
+
+.sk-goggles {
+  position: absolute;
+  top: calc(var(--u) * 5.5);
+  right: calc(var(--u) * -1.5);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 4.2);
+  border-radius: calc(var(--u) * 2);
+  background: linear-gradient(135deg, #f0d2b8, #d9cdea);
+  box-shadow: 0 0 0 calc(var(--u) * 0.9) #8f9aa5;
+}
+
+/* ---- tiny skiers zigzagging on the far hills -------------------------------- */
+
+.sk-far-skiers {
+  --u: calc(var(--unit) * 0.4);
+  position: absolute;
+  top: 64%;
+}
+
+.sk-zigzag {
+  position: absolute;
+  opacity: 0;
+  animation: sk-zigzag var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-zigzag {
+  0% { translate: 0 0; opacity: 0; }
+  5% { opacity: 1; }
+  25% { translate: 7vw 2.5vh; }
+  50% { translate: 0 5vh; }
+  75% { translate: 7vw 7.5vh; }
+  88% { opacity: 1; }
+  95%, 100% { translate: 3vw 10vh; opacity: 0; }
+}
+
+/* Faces the way it's going, leaning downhill a little. */
+.sk-turn {
+  position: absolute;
+  rotate: 8deg;
+  animation: sk-turn var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-turn {
+  0%, 24% { scale: 1 1; }
+  26%, 49% { scale: -1 1; }
+  51%, 74% { scale: 1 1; }
+  76%, 100% { scale: -1 1; }
+}
+
+/* ==== bears ==== */
+
+.sk-bears {
+  position: absolute;
+  bottom: 2%;
+  width: calc(var(--u) * 200);
+  height: calc(var(--u) * 150);
+}
+
+.sk-big-pine {
+  --h: calc(var(--u) * 270);
+  --c: #a4bfae;
+  --x: calc(var(--u) * 20);
+  --b: calc(var(--u) * 20);
+}
+
+/* A soft snow drift for the bears to sit in, reaching down past the screen edge. */
+.sk-drift {
+  position: absolute;
+  left: calc(var(--u) * -60);
+  bottom: calc(var(--u) * -60);
+  width: calc(var(--u) * 300);
+  height: calc(var(--u) * 90);
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: linear-gradient(var(--snow-1), var(--snow-2));
+}
+
+.sk-bear {
+  --fur: #c1a68d;
+  --fur-dark: #b0957c;
+  --fur-light: #e7d8c6;
+  position: absolute;
+  left: calc(var(--u) * 14);
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 130);
+}
+
+.sk-bear-cub {
+  --fur: #cdb59c;
+  --fur-dark: #bea58b;
+  left: calc(var(--u) * 108);
+  scale: 0.6;
+  transform-origin: 0 100%;
+}
+
+.sk-bear-body {
+  position: absolute;
+  left: calc(var(--u) * 10);
+  bottom: calc(var(--u) * 6);
+  width: calc(var(--u) * 80);
+  height: calc(var(--u) * 74);
+  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in oklab, var(--fur) 85%, white), var(--fur));
+}
+
+.sk-bear-belly {
+  position: absolute;
+  left: calc(var(--u) * 17);
+  top: calc(var(--u) * 20);
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 46);
+  border-radius: 50%;
+  background: var(--fur-light);
+}
+
+.sk-bear-foot {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 18);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 58%, #e9dccd 0 calc(var(--u) * 5), transparent calc(var(--u) * 5.5)),
+    var(--fur-dark);
+}
+.sk-bear-foot-left { left: calc(var(--u) * 10); }
+.sk-bear-foot-right { right: calc(var(--u) * 10); }
+
+.sk-bear-arm {
+  position: absolute;
+  bottom: calc(var(--u) * 22);
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 44);
+  border-radius: 999px;
+  background: var(--fur-dark);
+  transform-origin: 50% calc(var(--u) * 8);
+}
+.sk-bear-arm-left { left: calc(var(--u) * 6); rotate: 14deg; }
+.sk-bear-arm-right { right: calc(var(--u) * 6); rotate: -14deg; }
+
+/* The big bear waves now and then. */
+.sk-bear-mama .sk-bear-arm-right {
+  animation: sk-wave 14s ease-in-out var(--d) infinite;
+}
+
+@keyframes sk-wave {
+  0%, 68%, 92%, 100% { rotate: -14deg; }
+  74%, 86% { rotate: -150deg; }
+  77%, 83% { rotate: -128deg; }
+  80% { rotate: -150deg; }
+}
+
+.sk-bear-scarf {
+  position: absolute;
+  left: calc(var(--u) * 20);
+  bottom: calc(var(--u) * 70);
+  width: calc(var(--u) * 60);
+  height: calc(var(--u) * 13);
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 8), rgb(255 255 255 / 0.3) 0 calc(var(--u) * 12)),
+    var(--scarf);
+}
+.sk-bear-scarf::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * 8);
+  right: calc(var(--u) * 10);
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 24);
+  border-radius: calc(var(--u) * 4);
+  background: var(--scarf);
+  rotate: -8deg;
+}
+
+.sk-bear-head {
+  position: absolute;
+  left: calc(var(--u) * 19);
+  bottom: calc(var(--u) * 76);
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 54);
+  transform-origin: 50% 100%;
+  animation: sk-tilt 16s ease-in-out var(--d) infinite;
+}
+.sk-bear-cub .sk-bear-head {
+  animation-duration: 13s;
+  animation-delay: calc(var(--d) - 6s);
+}
+
+@keyframes sk-tilt {
+  0%, 48%, 100% { rotate: 0deg; }
+  56%, 68% { rotate: -9deg; }
+  76% { rotate: 0deg; }
+}
+
+.sk-bear-ear {
+  position: absolute;
+  top: calc(var(--u) * -5);
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+  border-radius: 50%;
+  background: radial-gradient(circle, #e8cfc0 0 calc(var(--u) * 5), var(--fur) calc(var(--u) * 5.5));
+}
+.sk-bear-ear-left { left: calc(var(--u) * 2); }
+.sk-bear-ear-right { right: calc(var(--u) * 2); }
+
+.sk-bear-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 46% 46%;
+  background:
+    radial-gradient(circle at 22% 66%, rgb(232 172 160 / 0.45) 0 calc(var(--u) * 4), transparent calc(var(--u) * 6)),
+    radial-gradient(circle at 78% 66%, rgb(232 172 160 / 0.45) 0 calc(var(--u) * 4), transparent calc(var(--u) * 6)),
+    var(--fur);
+}
+
+.sk-bear-eyes {
+  position: absolute;
+  top: calc(var(--u) * 21);
+  left: calc(var(--u) * 17);
+  right: calc(var(--u) * 17);
+  display: flex;
+  justify-content: space-between;
+}
+
+.sk-bear-eye {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 calc(var(--u) * 1), #3f464e calc(var(--u) * 1.4));
+  animation: sk-blink 7s 2s infinite;
+}
+
+@keyframes sk-blink {
+  0%, 94%, 100% { scale: 1 1; }
+  96% { scale: 1 0.1; }
+}
+
+.sk-bear-muzzle {
+  position: absolute;
+  bottom: calc(var(--u) * 6);
+  left: 50%;
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 20);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--fur-light);
+}
+
+.sk-bear-nose {
+  position: absolute;
+  top: calc(var(--u) * 30);
+  left: 50%;
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 7);
+  translate: -50% 0;
+  border-radius: 40% 40% 55% 55%;
+  background: #6f625a;
+}
+
+.sk-beanie {
+  position: absolute;
+  top: calc(var(--u) * -12);
+  left: calc(var(--u) * 6);
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 24);
+  border-radius: 50% 50% 12% 12% / 90% 90% 12% 12%;
+  background:
+    linear-gradient(transparent 66%, rgb(255 255 255 / 0.35) 66%),
+    var(--hat);
+}
+.sk-beanie::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * -9);
+  left: calc(50% - var(--u) * 6);
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--hat) 70%, white);
+}
+
+/* ==== squirrels ==== */
+
+/* Side view, facing right, about 34u by 40u. */
+.sk-squirrel {
+  --fur: #d6ab8c;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 40);
+}
+
+.sk-tail {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--u) * 4);
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 32);
+  border-radius: 60% 40% 30% 70% / 70% 60% 40% 30%;
+  background: linear-gradient(200deg, #ddb699, #cb9c7c);
+  transform-origin: 100% 100%;
+  rotate: -8deg;
+  animation: sk-flick 10s ease-in-out var(--d, 0s) infinite;
+}
+/* The curl at the tip. */
+.sk-tail::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * -5);
+  top: calc(var(--u) * -3);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 13);
+  border-radius: 50%;
+  background: #dcb597;
+}
+
+@keyframes sk-flick {
+  0%, 80%, 100% { rotate: -8deg; }
+  84%, 92% { rotate: 6deg; }
+  88% { rotate: -12deg; }
+}
+
+.sk-sq-body {
+  position: absolute;
+  left: calc(var(--u) * 9);
+  bottom: calc(var(--u) * 2);
+  width: calc(var(--u) * 17);
+  height: calc(var(--u) * 22);
+  border-radius: 50% 50% 45% 45%;
+  background: var(--fur);
+}
+
+.sk-sq-belly {
+  position: absolute;
+  right: calc(var(--u) * 1);
+  top: calc(var(--u) * 6);
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 14);
+  border-radius: 50%;
+  background: #f2e4d5;
+}
+
+.sk-sq-head {
+  position: absolute;
+  left: calc(var(--u) * 16);
+  bottom: calc(var(--u) * 20);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 13);
+  border-radius: 50%;
+  background: var(--fur);
+  transform-origin: 30% 90%;
+  animation: sk-nibble 6s ease-in-out var(--d, 0s) infinite;
+}
+
+/* A few quick nibbles now and then. */
+@keyframes sk-nibble {
+  0%, 70%, 100% { rotate: 0deg; }
+  74%, 82% { rotate: 10deg; }
+  78%, 86% { rotate: 4deg; }
+}
+
+.sk-sq-ear {
+  position: absolute;
+  top: calc(var(--u) * -4);
+  left: calc(var(--u) * 3);
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 7);
+  border-radius: 50% 50% 20% 20%;
+  background: #cb9c7c;
+}
+
+.sk-sq-eye {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  right: calc(var(--u) * 3.5);
+  width: calc(var(--u) * 2.8);
+  height: calc(var(--u) * 2.8);
+  border-radius: 50%;
+  background: #3f464e;
+  animation: sk-blink 9s 4s infinite;
+}
+
+.sk-sq-nose {
+  position: absolute;
+  top: calc(var(--u) * 6.5);
+  right: calc(var(--u) * -1);
+  width: calc(var(--u) * 2.6);
+  height: calc(var(--u) * 2.2);
+  border-radius: 50%;
+  background: #8f7666;
+}
+
+.sk-acorn {
+  position: absolute;
+  left: calc(var(--u) * 24);
+  bottom: calc(var(--u) * 12);
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 7);
+  border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%;
+  background: #c09a76;
+}
+.sk-acorn::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * -1);
+  left: calc(var(--u) * -0.5);
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 3);
+  border-radius: 50% 50% 30% 30%;
+  background: #9c8068;
+}
+
+.sk-sq-foot {
+  position: absolute;
+  left: calc(var(--u) * 18);
+  bottom: 0;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 4);
+  border-radius: 50%;
+  background: #c79b7c;
+}
+
+/* A snowy tree stump with a squirrel sitting on it. */
+.sk-stump {
+  position: absolute;
+  bottom: 3%;
+  width: calc(var(--u) * 44);
+  height: calc(var(--u) * 72);
+}
+
+.sk-stump-wood {
+  position: absolute;
+  left: calc(var(--u) * 6);
+  bottom: 0;
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 26);
+  border-radius: 10% 10% 20% 20%;
+  background: linear-gradient(90deg, #c8b49b, #d7c6af 45%, #c2ae95);
+}
+
+.sk-stump-snow {
+  position: absolute;
+  left: calc(var(--u) * 2);
+  bottom: calc(var(--u) * 22);
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 12);
+  border-radius: 50%;
+  background: var(--snow-1);
+}
+
+.sk-stump .sk-squirrel {
+  left: calc(var(--u) * 4);
+  bottom: calc(var(--u) * 30);
+}
+
+/* A squirrel that hops a few times toward the middle, rests, turns and hops back. */
+.sk-hopper {
+  position: absolute;
+  bottom: 2.5%;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 40);
+}
+
+.sk-hop {
+  position: absolute;
+  inset: 0;
+  animation:
+    sk-hop-x var(--dur) linear var(--d) infinite,
+    sk-hop-y var(--dur) linear var(--d) infinite;
+}
+
+/* Hops are 3% of the loop each: 4 out (10–22%), 4 back (50–62%). */
+@keyframes sk-hop-x {
+  0%, 10% { translate: 0 0; }
+  22%, 50% { translate: calc(var(--u) * 120) 0; }
+  62%, 100% { translate: 0 0; }
+}
+
+@keyframes sk-hop-y {
+  0%, 10%, 13%, 16%, 19%, 22%, 50%, 53%, 56%, 59%, 62%, 100% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  11.5%, 14.5%, 17.5%, 20.5%, 51.5%, 54.5%, 57.5%, 60.5% {
+    transform: translateY(calc(var(--u) * -16));
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+}
+
+.sk-hop-face {
+  position: absolute;
+  inset: 0;
+  animation: sk-hop-face var(--dur) linear var(--d) infinite;
+}
+
+@keyframes sk-hop-face {
+  0%, 47% { scale: 1 1; }
+  49%, 97% { scale: -1 1; }
+  99%, 100% { scale: 1 1; }
+}
+
+/* ---- phones: everything is already smaller (see --unit); drop the distant details ---- */
+
+@media (max-width: 640px) {
+  .sk-lift,
+  .sk-far-skiers {
+    display: none;
+  }
+}
+
+/* ---- calm mode -------------------------------------------------------------- */
+
+/* Motion off: one skier waits at the top, one is near the bottom, the third is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  .sk-scene *,
+  .sk-scene *::before,
+  .sk-scene *::after {
+    animation: none !important;
+  }
+  .sk-rider-0 { translate: calc(var(--u) * 10) 0; }
+  .sk-rider-0 .sk-air { translate: 0 calc(var(--u) * -190); }
+  .sk-rider-1 { translate: calc(var(--u) * 360) 0; }
+  .sk-rider-1 .sk-air { translate: 0 calc(var(--u) * -15); }
+  .sk-rider-1 .sk-lean { rotate: 14deg; }
+  .sk-rider-2,
+  .sk-chair-track:nth-of-type(2n),
+  .sk-flake {
+    display: none;
+  }
+  .sk-chair-track { opacity: 1; }
+  .sk-chair-track:nth-of-type(4n + 1) { translate: 20% 0; }
+  .sk-chair-track:nth-of-type(4n + 3) { translate: 70% 0; }
+  .sk-zigzag { opacity: 1; }
+  .sk-zigzag + .sk-zigzag { translate: 7vw 5vh; }
+}
