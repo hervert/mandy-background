@@ -1,0 +1,528 @@
+/* Pastel bike park background, CSS only (no images). Built by bike-park.js; every class starts
+   with bp-. Motion uses transform/opacity (cheap to animate) and is slow on purpose: the riders
+   float over the jumps in slow motion. */
+
+.bp-scene {
+  /* One size unit for everything: about 1px on a laptop, smaller on narrow screens. */
+  --unit: clamp(0.4px, 0.068vw, 1.05px);
+  --u: var(--unit);
+  --dirt: #d6c6ae;
+  --dirt-dark: #c6b399;
+  --tire: #7a828c;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #e4ecf2 0%, #edf1ef 48%, #f4efe4 100%);
+}
+
+/* ---- sky ------------------------------------------------------------------ */
+
+.bp-sun {
+  position: absolute;
+  top: -18vmin;
+  right: 10%;
+  width: 60vmin;
+  height: 60vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 246 222 / 0.95) 0%, rgb(255 246 222 / 0.4) 40%, transparent 70%);
+  animation: bp-breathe 18s ease-in-out infinite alternate;
+}
+
+@keyframes bp-breathe {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+.bp-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: calc(var(--w) * 0.36);
+  background:
+    radial-gradient(ellipse 30% 48% at 30% 62%, rgb(255 255 255 / 0.8) 60%, transparent 72%),
+    radial-gradient(ellipse 26% 56% at 52% 46%, rgb(255 255 255 / 0.85) 60%, transparent 72%),
+    radial-gradient(ellipse 28% 42% at 74% 64%, rgb(255 255 255 / 0.75) 60%, transparent 72%),
+    radial-gradient(ellipse 48% 26% at 50% 78%, rgb(255 255 255 / 0.7) 60%, transparent 72%);
+  opacity: 0.85;
+  animation: bp-cloud var(--dur) ease-in-out var(--d) infinite alternate;
+}
+
+@keyframes bp-cloud {
+  from { transform: translateX(-5vw); }
+  to { transform: translateX(5vw); }
+}
+
+/* Two small birds gliding in a slow loop on the right; they flap only now and then. */
+.bp-birds {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  animation: bp-glide var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes bp-glide {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -4vw 1.5vh; }
+  50% { translate: -1vw 3vh; }
+  75% { translate: 3vw 1vh; }
+}
+
+.bp-bird {
+  position: absolute;
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 6);
+}
+.bp-bird-2 {
+  left: calc(var(--u) * 26);
+  top: calc(var(--u) * 12);
+  scale: 0.8;
+}
+
+/* Each wing is the top edge of a flattened circle; together they make a soft "m". */
+.bp-bird::before,
+.bp-bird::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  border-top: calc(var(--u) * 1.8) solid #9aa4ae;
+  border-radius: 50% 50% 0 0;
+  animation: bp-flap 9s ease-in-out infinite;
+}
+.bp-bird::before { left: 0; transform-origin: 100% 0; }
+.bp-bird::after { right: 0; transform-origin: 0 0; }
+.bp-bird-2::before,
+.bp-bird-2::after { animation-delay: -4s; }
+
+@keyframes bp-flap {
+  0%, 80%, 90%, 100% { scale: 1 1; }
+  84%, 94% { scale: 1 -0.6; }
+}
+
+/* ---- mountains (ridge shapes come from the layout) ------------------------- */
+
+.bp-range {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+/* The gradient's light top reads as snow on the tallest peaks only. */
+.bp-range-far {
+  bottom: 36%;
+  height: 34%;
+  background: linear-gradient(#f2f4f7 0%, #f0f2f5 13%, #dbe1ea 22%, #d3dbe5 100%);
+  opacity: 0.9;
+}
+
+.bp-range-near {
+  bottom: 30%;
+  height: 24%;
+  background: linear-gradient(#dfe7e7 0%, #cbd7d5 35%, #c4d2ce 100%);
+}
+
+/* Soft mist where the mountains meet the hills. */
+.bp-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 28%;
+  height: 14%;
+  background: linear-gradient(transparent, rgb(255 255 255 / 0.45) 60%, transparent);
+  animation: bp-breathe 24s ease-in-out infinite alternate-reverse;
+}
+
+/* ---- hills, pines, meadow and trail ------------------------------------------ */
+
+.bp-hills,
+.bp-meadow {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  bottom: 0;
+  animation: bp-drift var(--dur) ease-in-out infinite alternate;
+}
+
+/* Each band: two offset rows of soft bumps on top, then a solid fill starting just under them. */
+.bp-hills {
+  --dur: 44s;
+  --green: #c4d8c6;
+  height: 34%;
+  background:
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--green) 98%, transparent) 0 0 / 420px 120px repeat-x,
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--green) 98%, transparent) 210px 18px / 520px 140px repeat-x,
+    linear-gradient(var(--green), var(--green)) 0 50px / 100% 100% no-repeat;
+}
+
+.bp-meadow {
+  --dur: 32s;
+  --green: #b9d1b9;
+  height: 17%;
+  background:
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--green) 98%, transparent) 0 0 / 300px 70px repeat-x,
+    radial-gradient(ellipse 62% 100% at 50% 100%, var(--green) 98%, transparent) 140px 12px / 380px 84px repeat-x,
+    linear-gradient(var(--green), var(--green)) 0 40px / 100% 100% no-repeat;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes bp-drift {
+  from { transform: translateX(-12px); }
+  to { transform: translateX(12px); }
+}
+
+.bp-pine {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--b);
+  width: calc(var(--h) * 0.56);
+  height: var(--h);
+  translate: -50% 0;
+}
+
+/* Three stacked tiers. */
+.bp-pine::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 8%;
+  clip-path: polygon(50% 0, 70% 30%, 61% 30%, 84% 60%, 72% 60%, 100% 100%, 0 100%, 28% 60%, 16% 60%, 39% 30%, 30% 30%);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--c) 82%, white), var(--c) 55%);
+}
+
+.bp-pine::after {
+  content: "";
+  position: absolute;
+  left: 44%;
+  bottom: 0;
+  width: 12%;
+  height: 12%;
+  background: #c9bfae;
+}
+
+.bp-trail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3%;
+  height: 5%;
+  background: linear-gradient(90deg, transparent, #ddd0bc 10%, #e2d6c4 50%, #ddd0bc 90%, transparent);
+  mask-image: linear-gradient(transparent, black 35%, black 65%, transparent);
+}
+
+/* ---- calm middle: a soft haze where page content sits, so text never competes with the scene */
+
+.bp-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40% 46% at 50% 52%, rgb(247 248 245 / 0.62), rgb(247 248 245 / 0.3) 60%, transparent 100%);
+}
+
+/* ==== jumps ==== */
+
+/* A jump box is 340u wide: takeoff at 0–120u, gap, landing at 190–340u. Riders come in from the
+   screen edge, so the right-hand jump is mirrored and its riders ride right to left. */
+.bp-jump {
+  position: absolute;
+  left: var(--x);
+  width: calc(var(--u) * 340);
+  height: calc(var(--u) * 60);
+}
+
+.bp-jump-near {
+  --u: calc(var(--unit) * var(--s));
+  bottom: 5.5%;
+}
+
+.bp-jump-far {
+  --u: calc(var(--unit) * 0.34);
+  bottom: var(--b);
+}
+
+.bp-jump-right {
+  left: auto;
+  right: var(--x);
+  scale: -1 1;
+}
+
+/* Concave ramp face (the rider follows the same curve), a small lip, a short back side. */
+.bp-takeoff,
+.bp-landing {
+  position: absolute;
+  bottom: 0;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--dirt) 70%, white), var(--dirt) 45%, var(--dirt-dark));
+}
+
+.bp-takeoff {
+  left: 0;
+  width: calc(var(--u) * 120);
+  height: calc(var(--u) * 52);
+  clip-path: polygon(0 100%, 16.7% 93.5%, 33.3% 78.9%, 50% 58%, 66.7% 31.6%, 83.3% 0, 88% 3%, 95% 40%, 100% 100%);
+}
+
+/* Steep face toward the gap, round top, long gentle slope down to land on. */
+.bp-landing {
+  left: calc(var(--u) * 190);
+  width: calc(var(--u) * 150);
+  height: calc(var(--u) * 50);
+  clip-path: polygon(0 100%, 6% 40%, 14% 8%, 24% 0, 36% 3%, 52% 22%, 70% 52%, 86% 80%, 100% 100%);
+}
+
+/* A puff of dust where the rider touches down. */
+.bp-puff {
+  position: absolute;
+  left: calc(var(--u) * 262);
+  bottom: calc(var(--u) * 26);
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 18);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(236 226 210 / 0.95) 0%, rgb(236 226 210 / 0.5) 45%, transparent 70%);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bp-puff var(--dur) ease-out var(--d) infinite;
+}
+
+@keyframes bp-puff {
+  0%, 37.5% { opacity: 0; scale: 0.4; }
+  39% { opacity: 0.85; scale: 0.7; }
+  48%, 100% { opacity: 0; scale: 1.6; }
+}
+
+/* ==== riders ==== */
+
+/* Three layers share one loop (--dur): .bp-rider moves along x and fades in/out, .bp-air moves
+   along y, .bp-lean tilts with the ramp. Path (u, from the takeoff's foot): roll in from -150,
+   follow the ramp curve up to the lip at (100, 52), fly over the gap to (280, 32) on the landing,
+   roll down and fade out. The second half of the loop is hidden, for the other rider's turn. */
+.bp-rider {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  animation: bp-ride-x var(--dur) linear var(--d) infinite;
+}
+
+@keyframes bp-ride-x {
+  0% { translate: calc(var(--u) * -150) 0; opacity: 0; }
+  5% { opacity: 1; }
+  12% { translate: 0 0; }
+  14% { translate: calc(var(--u) * 25) 0; }
+  16% { translate: calc(var(--u) * 50) 0; }
+  18% { translate: calc(var(--u) * 75) 0; }
+  20% { translate: calc(var(--u) * 100) 0; }
+  38% { translate: calc(var(--u) * 280) 0; }
+  42% { translate: calc(var(--u) * 319) 0; }
+  44% { translate: calc(var(--u) * 340) 0; }
+  45% { opacity: 1; }
+  50%, 100% { translate: calc(var(--u) * 372) 0; opacity: 0; }
+}
+
+.bp-air {
+  position: absolute;
+  animation: bp-ride-y var(--dur) linear var(--d) infinite;
+}
+
+/* Rise eases out and the fall eases in, so the flight curve reads as a real arc. */
+@keyframes bp-ride-y {
+  0%, 12% { translate: 0 0; }
+  14% { translate: 0 calc(var(--u) * -4.9); }
+  16% { translate: 0 calc(var(--u) * -16); }
+  18% { translate: 0 calc(var(--u) * -31.9); }
+  20% { translate: 0 calc(var(--u) * -52); animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+  27% { translate: 0 calc(var(--u) * -92); animation-timing-function: cubic-bezier(0.35, 0, 0.7, 0.58); }
+  38% { translate: 0 calc(var(--u) * -32.3); }
+  42% { translate: 0 calc(var(--u) * -10); }
+  44%, 100% { translate: 0 0; }
+}
+
+.bp-lean {
+  position: absolute;
+  animation: bp-ride-lean var(--dur) linear var(--d) infinite;
+}
+
+@keyframes bp-ride-lean {
+  0%, 12% { rotate: 0deg; }
+  14% { rotate: -18.5deg; }
+  16% { rotate: -28.6deg; }
+  18% { rotate: -35.9deg; }
+  20% { rotate: -41.5deg; animation-timing-function: ease-in-out; }
+  29% { rotate: -6deg; animation-timing-function: ease-in-out; }
+  38% { rotate: 30deg; }
+  42% { rotate: 26deg; }
+  44%, 100% { rotate: 0deg; }
+}
+
+/* ---- tricks (all in the air, between 22% and 35% of the loop) --------------- */
+
+.bp-flip {
+  position: absolute;
+  transform-origin: 0 calc(var(--u) * -38);
+}
+
+.bp-trick-backflip {
+  animation: bp-backflip var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes bp-backflip {
+  0%, 22% { rotate: 0deg; }
+  35%, 100% { rotate: -360deg; }
+}
+
+/* A flat spin of rider and bike: from the side it looks like turning away and back. */
+.bp-trick-three-sixty {
+  animation: bp-spin var(--dur) ease-in-out var(--d) infinite;
+}
+
+/* Only the bike spins around the handlebars. */
+.bp-trick-tailwhip .bp-bike {
+  transform-origin: calc(var(--u) * 17) calc(var(--u) * -39);
+  animation: bp-spin var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes bp-spin {
+  0%, 22% { scale: 1 1; }
+  25.25% { scale: 0.08 1; }
+  28.5% { scale: -1 1; }
+  31.75% { scale: -0.08 1; }
+  35%, 100% { scale: 1 1; }
+}
+
+/* Superman and no-hander: limbs swing out by --pose (set per limb by bike-park.js) and back. */
+.bp-posed {
+  animation: bp-pose var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes bp-pose {
+  0%, 23% { rotate: 0deg; }
+  27%, 31% { rotate: var(--pose); }
+  35%, 100% { rotate: 0deg; }
+}
+
+/* ---- rider and bike parts ------------------------------------------------------ */
+
+.bp-bike {
+  position: absolute;
+}
+
+/* A bone or tube: starts at its own left-middle point and turns around it. The rounded fill
+   reaches half a thickness past both ends, so joints look like smooth round knuckles. */
+.bp-stick {
+  position: absolute;
+  width: var(--len);
+  height: var(--t);
+  margin-top: calc(var(--t) / -2);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+}
+.bp-stick::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--t) / -2);
+  border-radius: 999px;
+  background: var(--c);
+}
+
+.bp-frame { --c: var(--frame); }
+.bp-fork { --c: #aab3bc; }
+.bp-grip,
+.bp-saddle { --c: #7d858f; }
+.bp-crank { --c: #9aa3ac; }
+
+.bp-wheel {
+  position: absolute;
+  box-sizing: border-box;
+  width: calc(var(--u) * 27);
+  height: calc(var(--u) * 27);
+  border: calc(var(--u) * 3.2) solid var(--tire);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #9aa3ac 0 calc(var(--u) * 1.8), transparent calc(var(--u) * 2.2)),
+    repeating-conic-gradient(rgb(150 160 170 / 0.4) 0 4deg, transparent 4deg 45deg);
+}
+
+.bp-torso { --c: var(--jersey); }
+.bp-upper,
+.bp-fore { --c: color-mix(in oklab, var(--jersey) 88%, #8f8070); }
+.bp-thigh,
+.bp-shin { --c: var(--pants); }
+.bp-leg-far { --c: color-mix(in oklab, var(--pants) 80%, #5a616a); }
+.bp-leg-far .bp-shin { --c: color-mix(in oklab, var(--pants) 80%, #5a616a); }
+
+.bp-glove {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 5);
+  margin: calc(var(--u) * -2.5) 0 0 calc(var(--u) * -1.5);
+  border-radius: 50%;
+  background: #8a939c;
+}
+
+.bp-shoe {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 4);
+  margin: calc(var(--u) * -1) 0 0 calc(var(--u) * -3);
+  border-radius: 40% 60% 30% 30%;
+  background: #7d858f;
+  transform-origin: calc(var(--u) * 3) 25%;
+  transform: rotate(var(--a));
+}
+
+/* Face with a small eye, a helmet over the top and a visor peak at the front. */
+.bp-head {
+  position: absolute;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 74% 56%, #3f464e 0 calc(var(--u) * 1), transparent calc(var(--u) * 1.3)),
+    var(--skin);
+  transform: rotate(var(--a));
+}
+.bp-head::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -1.6) calc(var(--u) * -1.2) 48% calc(var(--u) * -1.8);
+  border-radius: 55% 55% 20% 30% / 95% 95% 20% 20%;
+  background: var(--helmet);
+}
+.bp-head::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * 4.2);
+  right: calc(var(--u) * -4.6);
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 2.4);
+  border-radius: 0 80% 80% 0;
+  background: color-mix(in oklab, var(--helmet) 82%, #6f7782);
+}
+
+/* ---- phones: everything is already smaller (see --unit); drop the distant jump ---- */
+
+@media (max-width: 640px) {
+  .bp-jump-far {
+    display: none;
+  }
+  .bp-jump-near {
+    bottom: 4%;
+  }
+}
+
+/* ---- calm mode -------------------------------------------------------------- */
+
+/* Motion off: one rider waits at the foot of each ramp and the other has just landed. */
+@media (prefers-reduced-motion: reduce) {
+  .bp-scene *,
+  .bp-scene *::before,
+  .bp-scene *::after {
+    animation: none !important;
+  }
+  .bp-rider-b {
+    translate: calc(var(--u) * 352) 0;
+  }
+}
