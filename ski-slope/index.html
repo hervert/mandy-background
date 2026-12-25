@@ -76,6 +76,7 @@
       <p>A calm pastel ski slope drawn with CSS: skiers jumping a kicker, a bear family and two squirrels in the snow. Every reload picks a new layout.</p>
       <div class="controls">
         <button type="button" id="again">New layout</button>
+        <button type="button" id="cheer">Thumbs up</button>
         <button type="button" id="toggle">Remove</button>
         <output id="seed"></output>
       </div>
@@ -97,6 +98,7 @@
       }
 
       document.getElementById("again").addEventListener("click", () => show());
+      document.getElementById("cheer").addEventListener("click", () => slope?.thumbsUp());
       toggle.addEventListener("click", () => {
         if (slope) {
           slope.remove();

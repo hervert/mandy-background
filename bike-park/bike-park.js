@@ -6,6 +6,8 @@
  *
  *   const park = mountBikePark(document.body);              // new random layout
  *   const same = mountBikePark(document.body, { seed: 42 }); // the same layout every time
+ *   park.thumbsUp();                                       // every rider gives a thumbs-up for 2 seconds
+ *   park.thumbsDown();                                     // back to the calm scene right away
  *   park.remove();                                         // take it away again
  *
  * The scene is fixed to the viewport behind the page; put your content in a positioned element
@@ -226,14 +228,19 @@
     return {};
   }
 
+  /** Absolute bone angles (degrees) of the near arm while cheering: raised, fist above the helmet. */
+  const CHEER_ARM = { upper: -60, fore: -85 };
+
   /**
    * A rounded bar (bone or frame tube) of length `len` and thickness `t`, turned `angle` degrees.
-   * At the root it is placed at a point; as a child it starts at the end of its parent.
+   * At the root it is placed at a point; as a child it starts at the end of its parent. `cheer` is
+   * the angle it turns to instead while the scene cheers.
    */
-  function bar(cls, { len, angle, t, at, pose, kids }) {
+  function bar(cls, { len, angle, t, at, pose, cheer, kids }) {
     const place = at ? { left: U(at[0]), top: U(at[1]) } : { left: "100%", top: "50%" };
     const posed = pose ? { "--pose": `${round2(pose)}deg` } : {};
-    return el(`stick ${cls}${pose ? " posed" : ""}`, { ...place, "--len": U(len), "--t": U(t), "--a": `${round2(angle)}deg`, ...posed }, kids);
+    const cheered = cheer === undefined ? {} : { "--cheer": `${round2(cheer)}deg` };
+    return el(`stick ${cls}${pose ? " posed" : ""}`, { ...place, "--len": U(len), "--t": U(t), "--a": `${round2(angle)}deg`, ...posed, ...cheered }, kids);
   }
 
   /** A tube between two points of the rig. */
@@ -272,7 +279,7 @@
     ]);
   }
 
-  /** Torso with the near arm and the head. */
+  /** Torso with the near arm and the head. While cheering the arm comes up into a thumbs-up. */
   function body(poses) {
     // The head hangs off the end of the torso, so its offset is turned into the torso's frame.
     const off = [RIG.head[0] - RIG.shoulder[0], RIG.head[1] - RIG.shoulder[1]];
@@ -289,7 +296,18 @@
       angle: POSE.upper - POSE.torso,
       t: 5,
       pose: poses.upper,
-      kids: [bar("fore", { len: BONES.fore, angle: POSE.foreRel, t: 4.5, pose: poses.fore, kids: [el("glove")] })],
+      cheer: CHEER_ARM.upper - POSE.torso,
+      kids: [
+        bar("fore", {
+          len: BONES.fore,
+          angle: POSE.foreRel,
+          t: 4.5,
+          pose: poses.fore,
+          cheer: CHEER_ARM.fore - CHEER_ARM.upper,
+          // The fist is turned back against the forearm so it stands upright, thumb on top.
+          kids: [el("glove", { "--fist": `${round2(-CHEER_ARM.fore)}deg` })],
+        }),
+      ],
     });
     return bar("torso", { len: dist(RIG.hip, RIG.shoulder), angle: POSE.torso, t: 10, at: RIG.hip, pose: poses.torso, kids: [arm, head] });
   }
@@ -325,10 +343,10 @@
 
   const polygon = (pts) => `polygon(0% 100%, ${pts.map(([x, y]) => `${x}% ${y}%`).join(", ")}, 100% 100%)`;
 
-  /** The whole scene, back to front. */
-  function buildScene(layout) {
+  /** The whole scene, back to front. `cheer` has every rider give a thumbs-up. */
+  function buildScene(layout, cheer) {
     const { birds } = layout;
-    const scene = el("scene", null, [
+    const scene = el(cheer ? "scene cheer" : "scene", null, [
       el("sun"),
       ...layout.clouds.map((c) => el("cloud", { "--x": `${c.x}%`, "--y": `${c.y}%`, "--w": U(c.w), "--dur": `${c.dur}s`, "--d": `${c.d}s` })),
       el("birds", { "--x": `${birds.x}%`, "--y": `${birds.y}%`, "--dur": `${birds.dur}s`, "--d": `${birds.d}s` }, [
@@ -352,24 +370,48 @@
 
   /**
    * The bike park as an HTML string, for rendering on a server (or anywhere without a DOM) so the
-   * scene is there from the very first paint. Pass `{ seed }` to get the same layout again.
+   * scene is there from the very first paint. Pass `{ seed }` to get the same layout again and
+   * `{ cheer: true }` to render it already giving a thumbs-up.
    */
   function renderBikePark(options = {}) {
-    return buildScene(makeLayout(options.seed ?? randomSeed()));
+    return buildScene(makeLayout(options.seed ?? randomSeed()), options.cheer);
   }
+
+  /** Class on the scene root while every rider gives a thumbs-up. */
+  const CHEER = "bp-cheer";
+  /** How long a thumbs-up lasts before everyone goes back to what they were doing (ms). */
+  const CHEER_MS = 2000;
 
   /**
    * Adds the bike park as the first child of `container` (usually document.body) and returns
-   * `{ seed, element, remove }`. Pass `{ seed }` to get the same layout again.
+   * `{ seed, element, remove, thumbsUp, thumbsDown }`. Pass `{ seed }` to get the same layout
+   * again. `thumbsUp()` has every rider raise an arm in a thumbs-up for 2 seconds, `thumbsDown()`
+   * puts it back early. `{ cheer: true }` mounts it mid-thumbs-up.
    */
   function mountBikePark(container, options = {}) {
     if (!container || typeof container.insertAdjacentHTML !== "function") {
       throw new TypeError("mountBikePark: pass the element to put the bike park in, e.g. document.body");
     }
     const seed = options.seed ?? randomSeed();
-    container.insertAdjacentHTML("afterbegin", renderBikePark({ seed }));
+    container.insertAdjacentHTML("afterbegin", renderBikePark({ seed, cheer: options.cheer }));
     const element = container.firstElementChild;
-    return { seed, element, remove: () => element.remove() };
+    let timer;
+    const thumbsDown = () => {
+      clearTimeout(timer);
+      element.classList.remove(CHEER);
+    };
+    // Calling it again while the hands are up starts the 2 seconds over.
+    const thumbsUp = () => {
+      clearTimeout(timer);
+      element.classList.add(CHEER);
+      timer = setTimeout(thumbsDown, CHEER_MS);
+    };
+    const remove = () => {
+      clearTimeout(timer);
+      element.remove();
+    };
+    if (options.cheer) timer = setTimeout(thumbsDown, CHEER_MS); // mounted mid-cheer: same 2 seconds
+    return { seed, element, remove, thumbsUp, thumbsDown };
   }
 
   const api = { mountBikePark, renderBikePark, makeLayout, mulberry32, randomSeed, ZONES, TRICKS };

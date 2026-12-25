@@ -37,8 +37,12 @@ index.html            gallery: one card per background
 - **Two entry points**, both on `window`:
   - `render<Name>({ seed })` returns the scene as an HTML string. It must not touch `document`
     or `window`, so a server can render the scene into the page and it shows from the first paint.
+    Pass `{ cheer: true }` to render it already giving a thumbs-up.
   - `mount<Name>(container, { seed })` inserts `render<Name>()`'s HTML as the first child of
-    `container` and returns `{ seed, element, remove }`.
+    `container` and returns `{ seed, element, remove, thumbsUp, thumbsDown }`. Calling the
+    returned `thumbsUp()` makes every animal/character raise an arm (or paw, or wing) and give
+    a thumbs-up with its own hand for 2 seconds (calling it again starts the 2 seconds over),
+    and `thumbsDown()` puts it back early.
 - **Unique prefix:** start every class and `@keyframes` name with a prefix of its own
   (the jungle uses `jb-`).
 - **Stays behind the page:** the scene root is `position: fixed; inset: 0; z-index: 0;

@@ -73,6 +73,72 @@ describe("ski slope HTML", () => {
     }
   });
 
+  it("gives every skier, bear and squirrel an arm and fist for cheering, with no separate hand", () => {
+    const plain = renderSkiSlope({ seed: 7 });
+    assert.ok(!plain.includes("sk-cheer"));
+    assert.ok(!plain.includes("sk-thumb"));
+    // Skiers (3 on the slope, 2 far away): the arm knows its thumbs-up angles, the mitt its fist turn.
+    assert.equal(plain.match(/class="sk-stick sk-upper[^"]*" style="[^"]*--cheer:-?[\d.]+deg/g).length, 5);
+    assert.equal(plain.match(/class="sk-stick sk-fore[^"]*" style="[^"]*--cheer:-?[\d.]+deg/g).length, 5);
+    assert.equal(plain.match(/class="sk-mitt" style="--fist:[\d.]+deg"/g).length, 5);
+    // The fist sits at the end of each bear's right arm; each squirrel has its own arm.
+    assert.equal(plain.match(/class="sk-bear-arm sk-bear-arm-right"><div class="sk-bear-fist">/g).length, 2);
+    assert.equal(plain.match(/class="sk-sq-arm"/g).length, 2);
+    const cheered = renderSkiSlope({ seed: 7, cheer: true });
+    assert.ok(cheered.startsWith('<div aria-hidden="true" class="sk-scene sk-cheer">'));
+    assert.equal(cheered.replace(" sk-cheer", ""), plain);
+  });
+
+  it("thumbsUp() lasts 2 seconds, starting over when called again", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { mountSkiSlope } = require("./ski-slope.js");
+    const classes = new Set();
+    const element = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, remove() {} };
+    const container = { insertAdjacentHTML() {}, firstElementChild: element };
+    const scene = mountSkiSlope(container, { seed: 7 });
+    scene.thumbsUp();
+    t.mock.timers.tick(1000);
+    assert.ok(classes.has("sk-cheer"));
+    scene.thumbsUp(); // again: another full 2 seconds
+    t.mock.timers.tick(1999);
+    assert.ok(classes.has("sk-cheer"));
+    t.mock.timers.tick(1);
+    assert.ok(!classes.has("sk-cheer"));
+    // Mounted already cheering, it calms down after 2 seconds too.
+    classes.add("sk-cheer");
+    mountSkiSlope(container, { seed: 7, cheer: true });
+    t.mock.timers.tick(2000);
+    assert.ok(!classes.has("sk-cheer"));
+  });
+
+  it("thumbsUp() cheers the mounted scene and thumbsDown() calms it", () => {
+    const { mountSkiSlope } = require("./ski-slope.js");
+    const classes = new Set();
+    const element = {
+      classList: {
+        add: (c) => classes.add(c),
+        remove: (c) => classes.delete(c),
+        contains: (c) => classes.has(c),
+      },
+    };
+    const container = {
+      html: "",
+      insertAdjacentHTML(_pos, html) {
+        this.html = html;
+      },
+      firstElementChild: element,
+    };
+    const scene = mountSkiSlope(container, { seed: 7 });
+    assert.equal(typeof scene.thumbsUp, "function");
+    assert.equal(typeof scene.thumbsDown, "function");
+    scene.thumbsUp();
+    assert.ok(classes.has("sk-cheer"));
+    scene.thumbsUp();
+    assert.ok(classes.has("sk-cheer"));
+    scene.thumbsDown();
+    assert.ok(!classes.has("sk-cheer"));
+  });
+
   it("draws the skiers, the chairlift, two bears and two squirrels", () => {
     const html = renderSkiSlope({ seed: 7 });
     assert.equal(html.match(/class="sk-rider /g).length, 3);

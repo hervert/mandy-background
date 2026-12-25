@@ -76,6 +76,7 @@
       <p>A calm, slowly moving pastel jungle drawn with CSS. Every reload picks a new layout.</p>
       <div class="controls">
         <button type="button" id="again">New layout</button>
+        <button type="button" id="cheer">Thumbs up</button>
         <button type="button" id="toggle">Remove</button>
         <output id="seed"></output>
       </div>
@@ -97,6 +98,7 @@
       }
 
       document.getElementById("again").addEventListener("click", () => show());
+      document.getElementById("cheer").addEventListener("click", () => jungle?.thumbsUp());
       toggle.addEventListener("click", () => {
         if (jungle) {
           jungle.remove();

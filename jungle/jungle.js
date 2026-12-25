@@ -5,6 +5,8 @@
  *
  *   const jungle = mountJungle(document.body);      // new random layout
  *   const same = mountJungle(document.body, { seed: 42 }); // the same layout every time
+ *   jungle.thumbsUp();                              // every animal gives a thumbs-up for 2 seconds
+ *   jungle.thumbsDown();                            // back to the calm scene right away
  *   jungle.remove();                                // take it away again
  *
  * The scene is fixed to the viewport behind the page; put your content in a positioned element
@@ -133,6 +135,11 @@
 
   const round1 = (n) => Math.round(n * 10) / 10;
 
+  /** Class on the scene root while every animal gives a thumbs-up. */
+  const CHEER = "jb-cheer";
+  /** How long a thumbs-up lasts before everyone goes back to what they were doing (ms). */
+  const CHEER_MS = 2000;
+
   /**
    * A branch growing from a tree trunk (x %) to an animal (x %), continuing `over` px past it.
    * Its tilt pivots at the animal's end, so the trunk end only slides along the upright trunk
@@ -151,7 +158,10 @@
     });
   }
 
-  /** A sloth hanging from a branch under the canopy; it swings a little and blinks now and then. */
+  /**
+   * A sloth hanging from a branch under the canopy; it swings a little and blinks now and then.
+   * While cheering it lets go with its right arm and holds it up, thumb up.
+   */
   function sloth(at) {
     const patch = (side) => el(`sloth-patch sloth-patch-${side}`, null, [el("sloth-eye")]);
     return [
@@ -159,7 +169,7 @@
       el("sloth-spot", { "--x": `${at.x}%`, "--y": `${at.y}px`, "--swing": `${at.swing}s`, "--d": `${at.d}s` }, [
         el("sloth", null, [
           el("sloth-arm sloth-arm-left"),
-          el("sloth-arm sloth-arm-right"),
+          el("sloth-arm sloth-arm-right", null, [el("sloth-fist")]),
           el("sloth-body"),
           el("sloth-leg sloth-leg-left"),
           el("sloth-leg sloth-leg-right"),
@@ -169,13 +179,17 @@
     ];
   }
 
-  /** A toucan perched on a branch, facing the middle; it tilts its head once in a while. */
+  /**
+   * A toucan perched on a branch, facing the middle; it tilts its head once in a while. Its wing
+   * stays folded out of sight behind the body until it cheers, then comes up with a thumb.
+   */
   function toucan(at) {
     return [
       branch({ from: at.trunk, to: at.x, over: 24, tilt: at.tilt, y: `${at.y}%`, cls: "perch" }),
       el(`toucan-spot${at.side === "left" ? " face-right" : ""}`, { "--x": `${at.x}%`, "--y": at.y, "--d": `${at.d}s` }, [
         el("toucan", null, [
           el("toucan-tail"),
+          el("toucan-wing"),
           el("toucan-body"),
           el("toucan-chest"),
           el("toucan-head", null, [el("toucan-beak"), el("toucan-eye")]),
@@ -184,16 +198,17 @@
     ];
   }
 
-  /** A small butterfly drifting slowly along a loop low on one side. */
+  /** A small butterfly drifting slowly along a loop low on one side; it cheers with a tiny arm. */
   function butterfly(at) {
     return el("flight", { "--bx": at.x, "--by": at.y, "--dur": `${at.dur}s`, "--d": `${at.d}s` }, [
-      el("butterfly", null, [el("wing wing-left"), el("wing wing-right"), el("butterfly-body")]),
+      el("butterfly", null, [el("wing wing-left"), el("wing wing-right"), el("butterfly-body"), el("butterfly-arm")]),
     ]);
   }
 
   /**
    * A tiger that now and then slowly pops its head out of a bush near the bottom, looks around,
    * blinks and sinks back down. Every part shares one cycle (`--peek`) so the moves stay in sync.
+   * While cheering it comes up and holds a paw up out of the bush, thumb up.
    */
   function tiger(at) {
     return el("tiger", { "--x": `${at.x}%`, "--peek": `${at.peek}s`, "--d": `${at.d}s` }, [
@@ -206,6 +221,7 @@
           el("tiger-nose"),
         ]),
       ]),
+      el("tiger-paw"),
       el("bush"),
     ]);
   }
@@ -218,10 +234,10 @@
     );
   }
 
-  /** The whole scene, back to front. */
-  function buildScene(layout) {
+  /** The whole scene, back to front. `cheer` has every animal give a thumbs-up. */
+  function buildScene(layout, cheer) {
     const mist = (y, dur, d) => el("mist", { "--y": y, "--dur": dur, "--d": d });
-    const scene = el("scene", null, [
+    const scene = el(cheer ? "scene cheer" : "scene", null, [
       el("sun"),
       el("rays"),
       el("hills hills-far"),
@@ -246,24 +262,43 @@
 
   /**
    * The jungle as an HTML string, for rendering on a server (or anywhere without a DOM) so the
-   * scene is there from the very first paint. Pass `{ seed }` to get the same layout again.
+   * scene is there from the very first paint. Pass `{ seed }` to get the same layout again and
+   * `{ cheer: true }` to render it already giving a thumbs-up.
    */
   function renderJungle(options = {}) {
-    return buildScene(makeLayout(options.seed ?? randomSeed()));
+    return buildScene(makeLayout(options.seed ?? randomSeed()), options.cheer);
   }
 
   /**
    * Adds the jungle as the first child of `container` (usually document.body) and returns
-   * `{ seed, element, remove }`. Pass `{ seed }` to get the same layout again.
+   * `{ seed, element, remove, thumbsUp, thumbsDown }`. Pass `{ seed }` to get the same layout
+   * again. `thumbsUp()` has every animal raise a paw, wing or arm in a thumbs-up for 2 seconds, `thumbsDown()`
+   * puts it back early. `{ cheer: true }` mounts it mid-thumbs-up.
    */
   function mountJungle(container, options = {}) {
     if (!container || typeof container.insertAdjacentHTML !== "function") {
       throw new TypeError("mountJungle: pass the element to put the jungle in, e.g. document.body");
     }
     const seed = options.seed ?? randomSeed();
-    container.insertAdjacentHTML("afterbegin", renderJungle({ seed }));
+    container.insertAdjacentHTML("afterbegin", renderJungle({ seed, cheer: options.cheer }));
     const element = container.firstElementChild;
-    return { seed, element, remove: () => element.remove() };
+    let timer;
+    const thumbsDown = () => {
+      clearTimeout(timer);
+      element.classList.remove(CHEER);
+    };
+    // Calling it again while the hands are up starts the 2 seconds over.
+    const thumbsUp = () => {
+      clearTimeout(timer);
+      element.classList.add(CHEER);
+      timer = setTimeout(thumbsDown, CHEER_MS);
+    };
+    const remove = () => {
+      clearTimeout(timer);
+      element.remove();
+    };
+    if (options.cheer) timer = setTimeout(thumbsDown, CHEER_MS); // mounted mid-cheer: same 2 seconds
+    return { seed, element, remove, thumbsUp, thumbsDown };
   }
 
   const api = { mountJungle, renderJungle, makeLayout, mulberry32, randomSeed, ZONES };

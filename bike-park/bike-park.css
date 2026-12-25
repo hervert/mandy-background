@@ -521,8 +521,72 @@
   .bp-scene *::before,
   .bp-scene *::after {
     animation: none !important;
+    transition: none !important;
   }
   .bp-rider-b {
     translate: calc(var(--u) * 352) 0;
   }
+}
+
+/* ---- thumbs-up ---------------------------------------------------------------- */
+
+/* thumbsUp() adds .bp-cheer to the scene: each rider lets go of the bars and swings the near
+   arm up to its --cheer angles (set by bike-park.js), and the glove closes into a fist with the
+   thumb sticking up. thumbsDown() lowers the arm back onto the bars. */
+/* The arm also stretches a little, so the fist clears the top of the head and stands out against
+   the sky; the upper arm passes behind the head like a real raised arm. Once up, the fist pumps
+   twice. */
+.bp-upper,
+.bp-fore {
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.4, 0.6, 1),
+    width 0.5s ease;
+}
+.bp-scene.bp-cheer .bp-upper,
+.bp-scene.bp-cheer .bp-fore {
+  width: calc(var(--len) * 1.35);
+  transform: rotate(var(--cheer));
+  animation: none;
+}
+.bp-scene.bp-cheer .bp-fore {
+  animation: bp-pump 0.7s ease-in-out 0.55s 2;
+}
+
+@keyframes bp-pump {
+  50% { rotate: 14deg; }
+}
+.bp-cheer .bp-rider-b .bp-upper,
+.bp-cheer .bp-rider-b .bp-fore {
+  transition-delay: 0.12s;
+}
+
+/* The round glove turns upright (--fist) and grows into a fist; the thumb pops up on top. */
+.bp-glove {
+  transition: 0.3s ease;
+  transition-property: width, height, margin, border-radius, rotate;
+}
+.bp-glove::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * 0.8);
+  bottom: calc(100% - var(--u) * 3.2);
+  width: calc(var(--u) * 4.6);
+  height: calc(var(--u) * 10);
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+  scale: 1 0;
+  transition: scale 0.15s ease;
+}
+.bp-scene.bp-cheer .bp-glove {
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 10);
+  margin: calc(var(--u) * -5.5) 0 0 calc(var(--u) * -4);
+  border-radius: calc(var(--u) * 4);
+  rotate: var(--fist);
+}
+.bp-scene.bp-cheer .bp-glove::after {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.35s;
 }

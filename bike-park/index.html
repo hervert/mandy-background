@@ -76,6 +76,7 @@
       <p>A calm pastel bike park drawn with CSS, with riders floating over dirt jumps doing tricks. Every reload picks a new layout.</p>
       <div class="controls">
         <button type="button" id="again">New layout</button>
+        <button type="button" id="cheer">Thumbs up</button>
         <button type="button" id="toggle">Remove</button>
         <output id="seed"></output>
       </div>
@@ -97,6 +98,7 @@
       }
 
       document.getElementById("again").addEventListener("click", () => show());
+      document.getElementById("cheer").addEventListener("click", () => park?.thumbsUp());
       toggle.addEventListener("click", () => {
         if (park) {
           park.remove();

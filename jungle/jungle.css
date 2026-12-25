@@ -751,8 +751,200 @@
   .jb-scene *::before,
   .jb-scene *::after {
     animation: none !important;
+    transition: none !important;
   }
   .jb-mote {
     opacity: 0.5;
   }
 }
+
+/* ---- thumbs-up ---------------------------------------------------------------- */
+
+/* thumbsUp() adds .jb-cheer to the scene and every animal raises a paw, wing or arm with a fist,
+   thumb up. thumbsDown() takes the class away again and they go back to what they were doing.
+   Each fist is turned back against its limb's rotation so it stands upright. */
+
+/* Sloth: the right arm turns around the shoulder (46px down the arm) instead of the branch, so
+   it can let go and swing up and out. The translate keeps it in its resting place. */
+.jb-sloth-arm-right {
+  transform-origin: 50% 46px;
+  translate: 8px -0.7px;
+  transition: rotate 0.7s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+.jb-scene.jb-cheer .jb-sloth-arm-right {
+  rotate: 70deg;
+}
+.jb-sloth-fist {
+  position: absolute;
+  left: -3px;
+  top: -6px;
+  width: 19px;
+  height: 17px;
+  border-radius: 7px;
+  background: inherit;
+  rotate: -70deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.jb-sloth-fist::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: calc(100% - 5px);
+  width: 7px;
+  height: 13px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -12deg;
+}
+.jb-scene.jb-cheer .jb-sloth-fist {
+  scale: 1;
+  transition: scale 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) 0.45s;
+}
+
+/* Toucan: the wing hangs hidden behind the body, then swings up behind the head. */
+.jb-toucan-wing {
+  position: absolute;
+  top: 26px;
+  left: 30px;
+  width: 13px;
+  height: 30px;
+  border-radius: 50% 50% 45% 45% / 30% 30% 70% 70%;
+  background: #808b96;
+  transform-origin: 50% 3px;
+  transition: rotate 0.6s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+.jb-scene.jb-cheer .jb-toucan-wing {
+  rotate: -140deg;
+}
+.jb-toucan-wing::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: calc(100% - 12px);
+  width: 16px;
+  height: 14px;
+  border-radius: 6px;
+  background: inherit;
+  rotate: 140deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.jb-toucan-wing::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: calc(100% - 2px);
+  width: 6px;
+  height: 11px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 0;
+  rotate: -48deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.jb-scene.jb-cheer .jb-toucan-wing::before,
+.jb-scene.jb-cheer .jb-toucan-wing::after {
+  scale: 1;
+  transition: scale 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) 0.4s;
+}
+
+/* Tiger: the head comes up out of the bush and stays, and a striped paw rises beside it. */
+.jb-scene.jb-cheer .jb-tiger-head {
+  animation: jb-tiger-up 0.8s ease-out both;
+}
+
+@keyframes jb-tiger-up {
+  from { translate: 0 100px; }
+  to { translate: 0 0; }
+}
+
+.jb-tiger-paw {
+  position: absolute;
+  right: 6px;
+  bottom: 14px;
+  width: 26px;
+  height: 78px;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--stripe), var(--stripe)) 0 30px / 9px 4px no-repeat,
+    linear-gradient(var(--stripe), var(--stripe)) 100% 44px / 9px 4px no-repeat,
+    linear-gradient(var(--stripe), var(--stripe)) 0 58px / 9px 4px no-repeat,
+    var(--fur);
+  translate: 0 110px;
+  rotate: 8deg;
+  transition: translate 0.6s ease;
+}
+.jb-scene.jb-cheer .jb-tiger-paw {
+  translate: 0 0;
+  transition: translate 0.6s cubic-bezier(0.3, 1.3, 0.6, 1) 0.3s;
+}
+.jb-tiger-paw::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -6px;
+  width: 34px;
+  height: 28px;
+  border-radius: 12px;
+  background: var(--fur);
+  rotate: -8deg;
+}
+.jb-tiger-paw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -18px;
+  width: 11px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--fur);
+  transform-origin: 50% 100%;
+  rotate: -18deg;
+}
+
+/* Butterfly: a tiny arm pops up out of the body. */
+.jb-butterfly-arm {
+  position: absolute;
+  left: 12.5px;
+  top: 2px;
+  width: 2px;
+  height: 9px;
+  border-radius: 999px;
+  background: #9d90ae;
+  transform-origin: 50% 100%;
+  rotate: 30deg;
+  scale: 1 0;
+  transition: scale 0.15s ease;
+}
+.jb-scene.jb-cheer .jb-butterfly-arm {
+  scale: 1;
+  transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) 0.2s;
+}
+.jb-butterfly-arm::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -3px;
+  width: 6px;
+  height: 5px;
+  border-radius: 2px;
+  background: inherit;
+  rotate: -30deg;
+}
+.jb-butterfly-arm::after {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  top: -6px;
+  width: 2px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -40deg;
+}
+
+.jb-cheer .jb-toucan-wing { transition-delay: 0.08s; }

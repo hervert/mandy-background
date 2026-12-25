@@ -73,6 +73,69 @@ describe("bike park HTML", () => {
     }
   });
 
+  it("gives every rider an arm pose and a fist for cheering, with no separate hand", () => {
+    const plain = renderBikePark({ seed: 7 });
+    assert.ok(!plain.includes("bp-cheer"));
+    assert.ok(!plain.includes("bp-thumb"));
+    // Each rider's upper arm and forearm know their thumbs-up angle, and the glove its fist turn.
+    assert.equal(plain.match(/class="bp-stick bp-upper[^"]*" style="[^"]*--cheer:-?[\d.]+deg/g).length, 5);
+    assert.equal(plain.match(/class="bp-stick bp-fore[^"]*" style="[^"]*--cheer:-?[\d.]+deg/g).length, 5);
+    assert.equal(plain.match(/class="bp-glove" style="--fist:[\d.]+deg"/g).length, 5);
+    const cheered = renderBikePark({ seed: 7, cheer: true });
+    assert.ok(cheered.startsWith('<div aria-hidden="true" class="bp-scene bp-cheer">'));
+    assert.equal(cheered.replace(" bp-cheer", ""), plain);
+  });
+
+  it("thumbsUp() lasts 2 seconds, starting over when called again", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { mountBikePark } = require("./bike-park.js");
+    const classes = new Set();
+    const element = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) }, remove() {} };
+    const container = { insertAdjacentHTML() {}, firstElementChild: element };
+    const scene = mountBikePark(container, { seed: 7 });
+    scene.thumbsUp();
+    t.mock.timers.tick(1000);
+    assert.ok(classes.has("bp-cheer"));
+    scene.thumbsUp(); // again: another full 2 seconds
+    t.mock.timers.tick(1999);
+    assert.ok(classes.has("bp-cheer"));
+    t.mock.timers.tick(1);
+    assert.ok(!classes.has("bp-cheer"));
+    // Mounted already cheering, it calms down after 2 seconds too.
+    classes.add("bp-cheer");
+    mountBikePark(container, { seed: 7, cheer: true });
+    t.mock.timers.tick(2000);
+    assert.ok(!classes.has("bp-cheer"));
+  });
+
+  it("thumbsUp() cheers the mounted scene and thumbsDown() calms it", () => {
+    const { mountBikePark } = require("./bike-park.js");
+    const classes = new Set();
+    const element = {
+      classList: {
+        add: (c) => classes.add(c),
+        remove: (c) => classes.delete(c),
+        contains: (c) => classes.has(c),
+      },
+    };
+    const container = {
+      html: "",
+      insertAdjacentHTML(_pos, html) {
+        this.html = html;
+      },
+      firstElementChild: element,
+    };
+    const scene = mountBikePark(container, { seed: 7 });
+    assert.equal(typeof scene.thumbsUp, "function");
+    assert.equal(typeof scene.thumbsDown, "function");
+    scene.thumbsUp();
+    assert.ok(classes.has("bp-cheer"));
+    scene.thumbsUp();
+    assert.ok(classes.has("bp-cheer"));
+    scene.thumbsDown();
+    assert.ok(!classes.has("bp-cheer"));
+  });
+
   it("draws three jumps and five riders, each with a bike and a trick", () => {
     const html = renderBikePark({ seed: 7 });
     assert.equal(html.match(/"bp-jump /g).length, 3);
