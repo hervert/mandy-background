@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Desert background</title>
-    <link rel="stylesheet" href="desert.css" />
+    <title>Southwest desert background</title>
+    <link rel="stylesheet" href="southwest-desert.css" />
     <style>
       body {
         margin: 0;
@@ -72,8 +72,8 @@
   <body>
     <a class="back" href="../index.html">← All backgrounds</a>
     <main>
-      <h1>Desert background</h1>
-      <p>A calm pastel desert drawn with CSS: mesas and cacti, meerkats on their burrow, a lizard on a rock, a fennec fox and the odd tumbleweed. Every reload picks a new layout.</p>
+      <h1>Southwest desert background</h1>
+      <p>A calm pastel desert of the American Southwest drawn with CSS: mesas and saguaros, prairie dogs on their burrow, a collared lizard, a kit fox and the odd tumbleweed. Every reload picks a new layout.</p>
       <div class="controls">
         <button type="button" id="again">New layout</button>
         <button type="button" id="cheer">Thumbs up</button>
@@ -82,7 +82,7 @@
       </div>
     </main>
 
-    <script src="desert.js"></script>
+    <script src="southwest-desert.js"></script>
     <script>
       // ?seed=42 in the address bar shows the same layout every time.
       const fromUrl = Number(new URLSearchParams(location.search).get("seed"));
@@ -92,7 +92,7 @@
 
       function show(seed) {
         desert?.remove();
-        desert = mountDesert(document.body, seed === undefined ? {} : { seed });
+        desert = mountSouthwestDesert(document.body, seed === undefined ? {} : { seed });
         seedOut.textContent = `seed ${desert.seed}`;
         toggle.textContent = "Remove";
       }

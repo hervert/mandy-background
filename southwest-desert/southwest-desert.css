@@ -1,0 +1,973 @@
+/* Pastel desert background, CSS only (no images). Built by southwest-desert.js; every class starts with sw-.
+   Motion is slow on purpose and mostly uses transform/opacity. */
+
+/* A ducking prairie dog's depth: --sw-duck (1 = down in the burrow) is driven by its loop, and --sw-up
+   (1 while cheering) pops it back up wherever it is and lets it carry on afterwards. */
+@property --sw-duck {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --sw-up {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.sw-scene {
+  --k: 1.25; /* size of the animals */
+  --sand-1: #f0dbbf;
+  --sand-2: #e8c9a5;
+  --fur: #dcc3a3;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #ebe5ee 0%, #f5e9de 42%, #f7e0cb 100%);
+}
+
+/* ---- sky -------------------------------------------------------------------------- */
+
+.sw-sun {
+  position: absolute;
+  top: -10vmin;
+  right: 10%;
+  width: 46vmin;
+  height: 46vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fdf3d9 0 22%, rgb(253 243 217 / 0.55) 34%, transparent 68%);
+  animation: sw-breathe 18s ease-in-out infinite alternate;
+}
+
+@keyframes sw-breathe {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+/* Thin, stretched clouds drifting very slowly. */
+.sw-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: calc(var(--w) * 0.16);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 40% 60% at 30% 60%, rgb(255 255 255 / 0.75), transparent 70%),
+    radial-gradient(ellipse 45% 70% at 65% 45%, rgb(255 255 255 / 0.7), transparent 70%);
+  animation: sw-cloud var(--dur) ease-in-out var(--d) infinite alternate;
+}
+
+@keyframes sw-cloud {
+  from { translate: -30px 0; }
+  to { translate: 30px 0; }
+}
+
+/* ---- mesas, dunes and ground ------------------------------------------------------ */
+
+/* Flat-topped hills with soft bands of rock; the back row is paler and rosier. */
+.sw-mesa {
+  position: absolute;
+  left: var(--x);
+  bottom: 19%;
+  width: var(--w);
+  height: var(--h);
+  translate: -50% 0;
+  clip-path: polygon(0 100%, 9% 22%, 17% 6%, 80% 0, 89% 14%, 100% 100%);
+  background:
+    linear-gradient(transparent 34%, rgb(255 255 255 / 0.16) 34% 40%, transparent 40% 62%, rgb(255 255 255 / 0.12) 62% 67%, transparent 67%),
+    linear-gradient(#e6c5ae, #e2bea6);
+}
+.sw-mesa-far {
+  bottom: 27%;
+  background:
+    linear-gradient(transparent 40%, rgb(255 255 255 / 0.18) 40% 46%, transparent 46%),
+    linear-gradient(#e3d0d6, #dfc9cc);
+  opacity: 0.9;
+}
+
+.sw-dunes {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  bottom: 0;
+  animation: sw-drift var(--dur, 44s) ease-in-out infinite alternate;
+}
+.sw-dunes-far {
+  --dur: 52s;
+  height: 31%;
+  background:
+    radial-gradient(ellipse at 50% 100%, #f2dfc8 70%, transparent 71%) 0 0 / 420px 90px repeat-x,
+    radial-gradient(ellipse at 50% 100%, #f2dfc8 70%, transparent 71%) 200px 20px / 560px 110px repeat-x,
+    linear-gradient(#f2dfc8, #f2dfc8) 0 70px / 100% 100% no-repeat;
+}
+.sw-dunes-near {
+  --dur: 40s;
+  height: 22%;
+  background:
+    radial-gradient(ellipse at 50% 100%, #efd5b6 70%, transparent 71%) 80px 0 / 360px 80px repeat-x,
+    radial-gradient(ellipse at 50% 100%, #efd5b6 70%, transparent 71%) 250px 18px / 480px 96px repeat-x,
+    linear-gradient(#efd5b6, #efd5b6) 0 66px / 100% 100% no-repeat;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sw-drift {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(10px); }
+}
+
+/* A pale band of heat haze along the horizon. */
+.sw-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  height: 12%;
+  background: linear-gradient(transparent, rgb(253 246 236 / 0.55) 50%, transparent);
+  animation: sw-breathe 14s ease-in-out infinite alternate;
+}
+
+.sw-ground {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  bottom: 0;
+  height: 13%;
+  background:
+    repeating-linear-gradient(178deg, transparent 0 24px, rgb(255 255 255 / 0.18) 24px 26px, transparent 26px 50px),
+    radial-gradient(ellipse at 50% 100%, var(--sand-1) 70%, transparent 71%) 0 0 / 320px 56px repeat-x,
+    radial-gradient(ellipse at 50% 100%, var(--sand-1) 70%, transparent 71%) 140px 14px / 400px 60px repeat-x,
+    linear-gradient(var(--sand-1), var(--sand-2)) 0 40px / 100% 100% no-repeat;
+}
+
+/* ---- saguaros --------------------------------------------------------------------- */
+
+.sw-saguaro {
+  position: absolute;
+  left: var(--x);
+  bottom: 9%;
+  width: 26px;
+  height: var(--h);
+  translate: -50% 0;
+  border-radius: 13px 13px 3px 3px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 5px, rgb(255 255 255 / 0.2) 5px 7px),
+    var(--c);
+}
+
+/* An arm: a bar out from the trunk that bends up, drawn as two borders of one box with a
+   rounded cap on top. */
+.sw-saguaro-arm {
+  position: absolute;
+  bottom: var(--at);
+  width: 22px;
+  height: 52px;
+  box-sizing: border-box;
+  border: 0 solid var(--c);
+  border-bottom-width: 12px;
+}
+.sw-saguaro-arm-left {
+  right: calc(100% - 4px);
+  border-left-width: 12px;
+  border-bottom-left-radius: 16px;
+}
+.sw-saguaro-arm-right {
+  left: calc(100% - 4px);
+  height: 44px;
+  border-right-width: 12px;
+  border-bottom-right-radius: 16px;
+}
+.sw-saguaro-arm::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.sw-saguaro-arm-left::before { left: -12px; }
+.sw-saguaro-arm-right::before { right: -12px; }
+
+/* ---- calm middle: a soft haze where page content sits, so text never competes with the scene */
+
+.sw-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40% 46% at 50% 50%, rgb(250 243 234 / 0.62), rgb(250 243 234 / 0.3) 60%, transparent 100%);
+}
+
+/* ---- drifting dust ---------------------------------------------------------------- */
+
+.sw-dust {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(255 246 230 / 0.95);
+  opacity: 0;
+  animation: sw-dust var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes sw-dust {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 0.8; }
+  50% { transform: translate(50px, -14px); }
+  75% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(110px, -6px); }
+}
+
+/* ---- prickly pear and stones in the bottom corners --------------------------------- */
+
+.sw-corner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 300px;
+  height: 220px;
+  transform-origin: 0 100%;
+}
+/* Mirrored around its left edge, which sits on the screen's right edge. */
+.sw-corner-right {
+  left: 100%;
+  scale: -1 1;
+}
+
+.sw-stone {
+  position: absolute;
+  border-radius: 50% 50% 0 0 / 85% 85% 0 0;
+  background: linear-gradient(#e5cbb5, #d9bca3);
+}
+.sw-stone-big {
+  left: -50px;
+  bottom: -30px;
+  width: 220px;
+  height: 110px;
+}
+.sw-stone-small {
+  left: 180px;
+  bottom: -14px;
+  width: 96px;
+  height: 46px;
+  background: linear-gradient(#ead4c0, #dec4ad);
+}
+
+/* Prickly pear pads: rounded ovals with little dots of spines. */
+.sw-pear {
+  position: absolute;
+  width: 56px;
+  height: 68px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.55) 0 1.2px, transparent 1.6px) 4px 6px / 13px 13px,
+    radial-gradient(ellipse at 40% 35%, #bfd4b4, #a8c39f 70%);
+  transform-origin: 50% 100%;
+}
+.sw-pear-1 { left: 62px; bottom: 44px; rotate: -10deg; }
+.sw-pear-2 { left: 96px; bottom: 100px; rotate: 16deg; width: 50px; height: 62px; }
+.sw-pear-3 { left: 30px; bottom: 96px; rotate: -32deg; width: 46px; height: 58px; }
+.sw-pear-4 { left: 130px; bottom: 36px; rotate: 22deg; width: 44px; height: 54px; }
+
+.sw-bloom {
+  position: absolute;
+  left: calc(50% - 8px);
+  top: -9px;
+  width: 16px;
+  height: 13px;
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(circle at 50% 70%, #f6e6c4 0 2.5px, var(--c) 3px);
+}
+
+/* ---- tumbleweed ------------------------------------------------------------------- */
+
+/* --x is where it comes to rest, as its distance from its own screen edge (%). On the right
+   it is mirrored, so it always rolls in from its edge. */
+.sw-tumble-spot {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  bottom: 6%;
+}
+.sw-side-right.sw-tumble-spot {
+  left: auto;
+  right: calc(var(--x) * 1%);
+  scale: -1 1;
+}
+
+/* Hidden past its edge for a while, rolls in and slows down, rests, then a gust rolls it out. */
+.sw-tumbleweed {
+  --off: calc(-1 * (var(--x) * 1vw + 80px));
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid rgb(200 170 135 / 0.7);
+  box-sizing: border-box;
+  background:
+    repeating-conic-gradient(rgb(196 165 128 / 0.75) 0 5deg, transparent 5deg 26deg),
+    repeating-radial-gradient(circle, transparent 0 5px, rgb(196 165 128 / 0.6) 5px 6.5px);
+  translate: var(--off) 0;
+  animation: sw-tumble var(--trip) linear var(--d) infinite;
+}
+
+@keyframes sw-tumble {
+  0%, 40% { translate: var(--off) 0; rotate: -720deg; animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
+  55% { translate: 0 0; rotate: 0deg; }
+  80% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  95%, 100% { translate: var(--off) 0; rotate: -720deg; }
+}
+
+/* ==== animals: simple rounded shapes, muted colors, slow occasional motion ==== */
+
+/* ---- prairie dogs ----------------------------------------------------------------- */
+
+/* Animal spots grow by --k from their bottom middle; --flip mirrors the ones on the right. */
+.sw-pdog-spot,
+.sw-fox-spot,
+.sw-rock-spot {
+  --flip: 1;
+  transform-origin: 50% 100%;
+  scale: calc(var(--flip) * var(--k)) var(--k);
+}
+
+.sw-pdog-spot {
+  position: absolute;
+  left: calc(var(--x) - 80px);
+  bottom: 8%;
+  width: 160px;
+  height: 150px;
+}
+
+/* The burrow clips the prairieDogs at the mound, so one can sink out of sight. */
+.sw-burrow {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  width: 160px;
+  height: 140px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.sw-mound {
+  position: absolute;
+  left: -16px;
+  bottom: 0;
+  width: 192px;
+  height: 38px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(#e8cca9, #ddbd98);
+}
+
+/* Front-facing, about 46px by 100px. */
+.sw-pdog {
+  --pfur: #d7b893;
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 100px;
+  transform-origin: 50% 100%;
+}
+.sw-pdog-0 { scale: 0.9; }
+.sw-pdog-2 { scale: 0.82; }
+
+/* The middle prairie dog ducks into the burrow now and then. */
+.sw-pdog-ducks {
+  translate: 0 calc(var(--sw-duck) * (1 - var(--sw-up)) * 112px);
+  animation: sw-duck 15s ease-in-out var(--d) infinite;
+  transition: --sw-up 0.4s ease-out;
+}
+
+@keyframes sw-duck {
+  0%, 58% { --sw-duck: 0; }
+  63%, 76% { --sw-duck: 1; }
+  82%, 100% { --sw-duck: 0; }
+}
+
+/* A short tail with a dark tip, poking out to one side. */
+.sw-pdog-tail {
+  position: absolute;
+  left: 34px;
+  bottom: 2px;
+  width: 7px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(#8f7563 35%, #c9a882 35%);
+  transform-origin: 50% 100%;
+  rotate: 34deg;
+}
+
+/* Stockier than a meerkat: a round, pear-shaped body with a pale belly. */
+.sw-pdog-body {
+  position: absolute;
+  left: 5px;
+  bottom: 0;
+  width: 36px;
+  height: 58px;
+  border-radius: 46% 46% 44% 44% / 52% 52% 48% 48%;
+  background: radial-gradient(ellipse at 50% 30%, #e0c4a2, var(--pfur) 75%);
+}
+
+.sw-pdog-belly {
+  position: absolute;
+  left: 8px;
+  top: 16px;
+  width: 20px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ecd8bd;
+}
+
+.sw-pdog-foot {
+  position: absolute;
+  bottom: 0;
+  width: 13px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c4a47f;
+}
+.sw-pdog-foot-left { left: 6px; }
+.sw-pdog-foot-right { right: 6px; }
+
+.sw-pdog-head {
+  position: absolute;
+  left: 7px;
+  bottom: 50px;
+  width: 32px;
+  height: 27px;
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background: var(--pfur);
+  transform-origin: 50% 100%;
+  animation: sw-look var(--look) ease-in-out var(--d) infinite;
+}
+
+/* A look one way, then the other, then back. */
+@keyframes sw-look {
+  0%, 40%, 88%, 100% { rotate: 0deg; translate: 0 0; }
+  46%, 58% { rotate: -9deg; translate: -2px 0; }
+  66%, 80% { rotate: 9deg; translate: 2px 0; }
+}
+
+/* Small round ears set low on the sides of the head. */
+.sw-pdog-ear {
+  position: absolute;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c4a47f;
+}
+.sw-pdog-ear-left { left: -1px; }
+.sw-pdog-ear-right { right: -1px; }
+
+/* A pale muzzle around the nose. */
+.sw-pdog-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 34% 30% at 50% 80%, #efdcc4 95%, transparent);
+}
+
+.sw-pdog-eye {
+  position: absolute;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 1px, #2f3439 1.4px);
+  animation: sw-blink 8s 2s infinite;
+}
+.sw-pdog-eye-left { left: 7px; }
+.sw-pdog-eye-right { right: 7px; }
+
+@keyframes sw-blink {
+  0%, 94%, 100% { scale: 1 1; }
+  96% { scale: 1 0.15; }
+}
+
+.sw-pdog-nose {
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: 6px;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: #7a6253;
+}
+
+/* Short arms with the paws held together in front of the chest. */
+.sw-pdog-arm {
+  position: absolute;
+  bottom: 28px;
+  width: 8px;
+  height: 18px;
+  border-radius: 999px;
+  background: #cbab86;
+  transform-origin: 50% 3px;
+}
+.sw-pdog-arm-left { left: 11px; rotate: -34deg; }
+.sw-pdog-arm-right { right: 11px; rotate: 34deg; }
+
+/* ---- kit fox ----------------------------------------------------------------------- */
+
+.sw-fox-spot {
+  position: absolute;
+  left: calc(var(--x) - 45px);
+  bottom: 7%;
+}
+/* On the right it is mirrored, so its tail always curls out toward its screen edge. */
+.sw-side-right.sw-fox-spot {
+  --flip: -1;
+}
+
+/* Sitting, front-facing, about 90px by 112px. */
+.sw-fox {
+  --coat: #e6d2bb;
+  position: relative;
+  width: 90px;
+  height: 112px;
+}
+
+.sw-fox-tail {
+  position: absolute;
+  left: 52px;
+  bottom: 0;
+  width: 62px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #dcc4a8 72%, #6a5f58 72%); /* the kit fox's black tail tip */
+  transform-origin: 10% 50%;
+  rotate: -8deg;
+  animation: sw-swish 9s ease-in-out var(--d) infinite;
+}
+
+@keyframes sw-swish {
+  0%, 70%, 100% { rotate: -8deg; }
+  76%, 86% { rotate: -20deg; }
+  81% { rotate: -2deg; }
+}
+
+.sw-fox-body {
+  position: absolute;
+  left: 17px;
+  bottom: 0;
+  width: 56px;
+  height: 64px;
+  border-radius: 46% 46% 42% 42% / 58% 58% 42% 42%;
+  background: radial-gradient(ellipse at 50% 30%, #efe1d0, #dcc4a8 75%);
+}
+
+.sw-fox-chest {
+  position: absolute;
+  left: 15px;
+  top: 8px;
+  width: 26px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f8eee2;
+}
+
+/* Front legs straight down in front of the chest; each turns around its shoulder. */
+.sw-fox-leg {
+  position: absolute;
+  bottom: 0;
+  width: 11px;
+  height: 36px;
+  border-radius: 999px;
+  background: #d8bfa2;
+  transform-origin: 50% 4px;
+}
+.sw-fox-leg-left { left: 30px; }
+.sw-fox-leg-right { right: 30px; }
+
+.sw-fox-head {
+  position: absolute;
+  left: 22px;
+  bottom: 56px;
+  width: 46px;
+  height: 38px;
+  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+  background: var(--coat);
+}
+
+/* The big ears, pale inside; the right one twitches now and then. */
+.sw-fox-ear {
+  position: absolute;
+  bottom: 20px;
+  width: 21px;
+  height: 34px;
+  border-radius: 50% 50% 40% 40% / 85% 85% 15% 15%;
+  background: radial-gradient(ellipse 30% 45% at 50% 60%, #f6dccb 90%, var(--coat));
+  transform-origin: 50% 100%;
+}
+.sw-fox-ear-left { left: -6px; rotate: -24deg; }
+.sw-fox-ear-right {
+  right: -6px;
+  rotate: 24deg;
+  animation: sw-twitch 11s ease-in-out var(--d) infinite;
+}
+
+@keyframes sw-twitch {
+  0%, 80%, 86%, 100% { rotate: 24deg; }
+  83% { rotate: 36deg; }
+}
+
+.sw-fox-face {
+  position: absolute;
+  inset: 0;
+}
+
+.sw-fox-eyes {
+  position: absolute;
+  top: 14px;
+  left: 11px;
+  right: 11px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sw-fox-eye {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 1px, #3f464e 1.4px);
+  animation: sw-blink 9s 3s infinite;
+}
+
+.sw-fox-muzzle {
+  position: absolute;
+  left: calc(50% - 12px);
+  bottom: 2px;
+  width: 24px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f8eee2;
+}
+
+.sw-fox-nose {
+  position: absolute;
+  left: calc(50% - 3.5px);
+  bottom: 11px;
+  width: 7px;
+  height: 5px;
+  border-radius: 40% 40% 55% 55%;
+  background: #6f5d50;
+}
+
+/* ---- lizard on a rock ------------------------------------------------------------- */
+
+.sw-rock-spot {
+  position: absolute;
+  left: calc(var(--x) - 55px);
+  bottom: 11%;
+  width: 110px;
+  height: 60px;
+}
+/* On the right the rock and lizard are mirrored, so it faces the middle. */
+.sw-side-right.sw-rock-spot {
+  --flip: -1;
+}
+
+.sw-rock {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 110px;
+  height: 30px;
+  border-radius: 50% 50% 30% 30% / 80% 80% 20% 20%;
+  background: linear-gradient(#e4cbb6, #d8bba2);
+}
+
+.sw-lizard-face {
+  position: absolute;
+  left: 12px;
+  bottom: 24px;
+  width: 90px;
+  height: 34px;
+}
+
+/* Side view, facing right; a few quick push-ups now and then. */
+.sw-lizard {
+  --scale: #b5c9ae;
+  position: relative;
+  width: 90px;
+  height: 34px;
+  animation: sw-pushups var(--pushups) ease-in-out var(--d) infinite;
+}
+
+@keyframes sw-pushups {
+  0%, 78%, 81%, 84%, 87%, 90%, 100% { translate: 0 0; }
+  79.5%, 82.5%, 85.5%, 88.5% { translate: 0 -4px; }
+}
+
+.sw-lizard-tail {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  width: 36px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--scale);
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+  transform-origin: 100% 50%;
+  rotate: -8deg;
+  animation: sw-flick 7s ease-in-out var(--d) infinite;
+}
+
+@keyframes sw-flick {
+  0%, 84%, 100% { rotate: -8deg; }
+  88% { rotate: 6deg; }
+  92% { rotate: -14deg; }
+}
+
+/* The collared lizard's two dark collar bands sit at the front of the body, behind the head. */
+.sw-lizard-body {
+  position: absolute;
+  left: 30px;
+  bottom: 5px;
+  width: 38px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 72%, #737a6c 72% 79%, transparent 79% 84%, #737a6c 84% 91%, transparent 91%),
+    radial-gradient(circle, rgb(255 255 255 / 0.4) 0 1.6px, transparent 2px) 3px 2px / 9px 7px,
+    var(--scale);
+}
+
+.sw-lizard-head {
+  position: absolute;
+  left: 62px;
+  bottom: 8px;
+  width: 22px;
+  height: 13px;
+  border-radius: 50% 62% 45% 45%;
+  background: #e8dba9;
+  transform-origin: 10% 70%;
+  transition: rotate 0.4s ease;
+}
+
+.sw-lizard-eye {
+  position: absolute;
+  right: 6px;
+  top: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #3f464e;
+}
+
+/* Legs hang from their top end; the far ones are a shade darker. */
+.sw-lizard-leg {
+  position: absolute;
+  bottom: 1px;
+  width: 4.5px;
+  height: 11px;
+  border-radius: 999px;
+  background: #aebb90;
+  transform-origin: 50% 2px;
+}
+.sw-lizard-leg-far { background: #a1ae84; }
+.sw-lizard-leg-back { left: 35px; rotate: 32deg; }
+.sw-lizard-leg-front { left: 60px; rotate: -24deg; }
+.sw-lizard-leg-wave { left: 54px; }
+.sw-lizard-leg-far.sw-lizard-leg-back { left: 40px; rotate: -16deg; }
+.sw-lizard-leg-far.sw-lizard-leg-front { left: 55px; rotate: 22deg; }
+
+/* ---- phones: smaller animals and corners, so the content stays readable ---------------- */
+
+@media (max-width: 640px) {
+  .sw-scene {
+    --k: 0.8;
+  }
+  .sw-saguaro {
+    height: calc(var(--h) * 0.6);
+  }
+  .sw-corner {
+    scale: 0.55;
+  }
+  .sw-corner-right {
+    scale: -0.55 0.55;
+  }
+}
+
+/* ---- calm mode -------------------------------------------------------------------- */
+
+/* Motion off: everything holds still; the tumbleweed rests where it stops. */
+@media (prefers-reduced-motion: reduce) {
+  .sw-scene *,
+  .sw-scene *::before,
+  .sw-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sw-tumbleweed {
+    translate: 0 0;
+  }
+  .sw-dust {
+    opacity: 0.5;
+  }
+}
+
+/* ---- thumbs-up -------------------------------------------------------------------- */
+
+/* thumbsUp() adds .sw-cheer to the scene: every prairie dog raises its right paw (a ducked one pops
+   up first), the fox raises its right front paw beside its head and the lizard lifts a front
+   leg. Each paw closes into a fist, turned back against its limb's rotation so the thumb points
+   straight up; once up, it pumps twice. thumbsDown() takes the class away again and everyone
+   goes back to what they were doing. */
+
+.sw-scene.sw-cheer .sw-pdog-ducks {
+  --sw-up: 1;
+}
+
+/* Prairie dogs. */
+.sw-pdog-arm-right {
+  transition:
+    rotate 0.5s cubic-bezier(0.3, 1.4, 0.6, 1),
+    height 0.4s ease;
+}
+.sw-scene.sw-cheer .sw-pdog-arm-right {
+  height: 26px;
+  rotate: -160deg;
+  animation: sw-pdog-pump 0.6s ease-in-out 0.55s 2;
+}
+
+@keyframes sw-pdog-pump {
+  50% { rotate: -140deg; }
+}
+
+.sw-pdog-fist {
+  position: absolute;
+  left: calc(50% - 6.5px);
+  top: calc(100% - 7px);
+  width: 13px;
+  height: 12px;
+  border-radius: 5px;
+  background: #bd9c76;
+  rotate: 160deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.sw-pdog-fist::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: calc(100% - 4px);
+  width: 5.5px;
+  height: 10px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+}
+.sw-scene.sw-cheer .sw-pdog-fist {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.3s;
+}
+.sw-cheer .sw-pdog-1 .sw-pdog-arm-right { transition-delay: 0.12s; }
+.sw-cheer .sw-pdog-2 .sw-pdog-arm-right { transition-delay: 0.24s; }
+
+/* Fox. */
+.sw-fox-leg-right {
+  transition:
+    rotate 0.55s cubic-bezier(0.3, 1.4, 0.6, 1),
+    height 0.4s ease;
+}
+.sw-scene.sw-cheer .sw-fox-leg-right {
+  z-index: 1;
+  height: 46px;
+  rotate: -128deg;
+  transition-delay: 0.1s;
+  animation: sw-fox-pump 0.6s ease-in-out 0.65s 2;
+}
+
+@keyframes sw-fox-pump {
+  50% { rotate: -112deg; }
+}
+
+.sw-fox-fist {
+  position: absolute;
+  left: calc(50% - 9px);
+  top: calc(100% - 9px);
+  width: 18px;
+  height: 16px;
+  border-radius: 6px;
+  background: #cdb293;
+  rotate: 128deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.sw-fox-fist::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: calc(100% - 5px);
+  width: 7px;
+  height: 13px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+}
+.sw-scene.sw-cheer .sw-fox-fist {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.4s;
+}
+
+/* Lizard: the near front leg swings up and forward, and the head lifts. */
+.sw-lizard-leg-wave {
+  transition:
+    rotate 0.5s cubic-bezier(0.3, 1.4, 0.6, 1),
+    height 0.4s ease,
+    width 0.4s ease,
+    background-color 0.4s ease;
+}
+.sw-scene.sw-cheer .sw-lizard-leg-wave {
+  width: 5.5px;
+  height: 18px;
+  background: #97a57b;
+  rotate: 192deg;
+  transition-delay: 0.2s;
+  animation: sw-lizard-pump 0.6s ease-in-out 0.75s 2;
+}
+
+@keyframes sw-lizard-pump {
+  50% { rotate: 210deg; }
+}
+
+.sw-scene.sw-cheer .sw-lizard-head {
+  rotate: -14deg;
+}
+
+.sw-lizard-fist {
+  position: absolute;
+  left: calc(50% - 6px);
+  top: calc(100% - 6px);
+  width: 12px;
+  height: 11px;
+  border-radius: 4px;
+  background: #97a57b;
+  rotate: -192deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.sw-lizard-fist::after {
+  content: "";
+  position: absolute;
+  left: 0.5px;
+  bottom: calc(100% - 3px);
+  width: 5px;
+  height: 9px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+}
+.sw-scene.sw-cheer .sw-lizard-fist {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.5s;
+}

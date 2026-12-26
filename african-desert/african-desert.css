@@ -1,35 +1,35 @@
-/* Pastel desert background, CSS only (no images). Built by desert.js; every class starts with dt-.
-   Motion is slow on purpose and mostly uses transform/opacity. */
+/* Pastel Kalahari background, CSS only (no images). Built by african-desert.js; every class starts
+   with af-. Motion is slow on purpose and mostly uses transform/opacity. */
 
-/* A ducking meerkat's depth: --duck (1 = down in the burrow) is driven by its loop, and --up
+/* A ducking meerkat's depth: --af-duck (1 = down in the burrow) is driven by its loop, and --af-up
    (1 while cheering) pops it back up wherever it is and lets it carry on afterwards. */
-@property --duck {
+@property --af-duck {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
-@property --up {
+@property --af-up {
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
 }
 
-.dt-scene {
+.af-scene {
   --k: 1.25; /* size of the animals */
-  --sand-1: #f0dbbf;
-  --sand-2: #e8c9a5;
+  --sand-1: #f2d3ba; /* the Kalahari's red sand, softened */
+  --sand-2: #eabfa0;
   --fur: #dcc3a3;
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #ebe5ee 0%, #f5e9de 42%, #f7e0cb 100%);
+  background: linear-gradient(180deg, #efe4e4 0%, #f7e6d8 42%, #f6d8c2 100%);
 }
 
 /* ---- sky -------------------------------------------------------------------------- */
 
-.dt-sun {
+.af-sun {
   position: absolute;
   top: -10vmin;
   right: 10%;
@@ -37,16 +37,16 @@
   height: 46vmin;
   border-radius: 50%;
   background: radial-gradient(circle, #fdf3d9 0 22%, rgb(253 243 217 / 0.55) 34%, transparent 68%);
-  animation: dt-breathe 18s ease-in-out infinite alternate;
+  animation: af-breathe 18s ease-in-out infinite alternate;
 }
 
-@keyframes dt-breathe {
+@keyframes af-breathe {
   from { opacity: 0.65; }
   to { opacity: 1; }
 }
 
 /* Thin, stretched clouds drifting very slowly. */
-.dt-cloud {
+.af-cloud {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -56,79 +56,80 @@
   background:
     radial-gradient(ellipse 40% 60% at 30% 60%, rgb(255 255 255 / 0.75), transparent 70%),
     radial-gradient(ellipse 45% 70% at 65% 45%, rgb(255 255 255 / 0.7), transparent 70%);
-  animation: dt-cloud var(--dur) ease-in-out var(--d) infinite alternate;
+  animation: af-cloud var(--dur) ease-in-out var(--d) infinite alternate;
 }
 
-@keyframes dt-cloud {
+@keyframes af-cloud {
   from { translate: -30px 0; }
   to { translate: 30px 0; }
 }
 
-/* ---- mesas, dunes and ground ------------------------------------------------------ */
+/* ---- koppies, dunes and ground ---------------------------------------------------- */
 
-/* Flat-topped hills with soft bands of rock; the back row is paler and rosier. */
-.dt-mesa {
+/* Koppies: low, rounded hills of piled boulders; the back row is paler and rosier. */
+.af-koppie {
   position: absolute;
   left: var(--x);
   bottom: 19%;
   width: var(--w);
   height: var(--h);
   translate: -50% 0;
-  clip-path: polygon(0 100%, 9% 22%, 17% 6%, 80% 0, 89% 14%, 100% 100%);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background:
-    linear-gradient(transparent 34%, rgb(255 255 255 / 0.16) 34% 40%, transparent 40% 62%, rgb(255 255 255 / 0.12) 62% 67%, transparent 67%),
-    linear-gradient(#e6c5ae, #e2bea6);
+    radial-gradient(ellipse 22% 30% at 30% 35%, rgb(255 255 255 / 0.16) 90%, transparent),
+    radial-gradient(ellipse 18% 26% at 68% 55%, rgb(255 255 255 / 0.12) 90%, transparent),
+    linear-gradient(#e6c3ac, #ddb59c);
 }
-.dt-mesa-far {
+.af-koppie-far {
   bottom: 27%;
   background:
-    linear-gradient(transparent 40%, rgb(255 255 255 / 0.18) 40% 46%, transparent 46%),
-    linear-gradient(#e3d0d6, #dfc9cc);
+    radial-gradient(ellipse 22% 30% at 40% 40%, rgb(255 255 255 / 0.18) 90%, transparent),
+    linear-gradient(#e6d2d4, #e0c9c9);
   opacity: 0.9;
 }
 
-.dt-dunes {
+.af-dunes {
   position: absolute;
   left: -6%;
   width: 112%;
   bottom: 0;
-  animation: dt-drift var(--dur, 44s) ease-in-out infinite alternate;
+  animation: af-drift var(--dur, 44s) ease-in-out infinite alternate;
 }
-.dt-dunes-far {
+.af-dunes-far {
   --dur: 52s;
   height: 31%;
   background:
-    radial-gradient(ellipse at 50% 100%, #f2dfc8 70%, transparent 71%) 0 0 / 420px 90px repeat-x,
-    radial-gradient(ellipse at 50% 100%, #f2dfc8 70%, transparent 71%) 200px 20px / 560px 110px repeat-x,
-    linear-gradient(#f2dfc8, #f2dfc8) 0 70px / 100% 100% no-repeat;
+    radial-gradient(ellipse at 50% 100%, #f3dbc8 70%, transparent 71%) 0 0 / 420px 90px repeat-x,
+    radial-gradient(ellipse at 50% 100%, #f3dbc8 70%, transparent 71%) 200px 20px / 560px 110px repeat-x,
+    linear-gradient(#f3dbc8, #f3dbc8) 0 70px / 100% 100% no-repeat;
 }
-.dt-dunes-near {
+.af-dunes-near {
   --dur: 40s;
   height: 22%;
   background:
-    radial-gradient(ellipse at 50% 100%, #efd5b6 70%, transparent 71%) 80px 0 / 360px 80px repeat-x,
-    radial-gradient(ellipse at 50% 100%, #efd5b6 70%, transparent 71%) 250px 18px / 480px 96px repeat-x,
-    linear-gradient(#efd5b6, #efd5b6) 0 66px / 100% 100% no-repeat;
+    radial-gradient(ellipse at 50% 100%, #f0ccb0 70%, transparent 71%) 80px 0 / 360px 80px repeat-x,
+    radial-gradient(ellipse at 50% 100%, #f0ccb0 70%, transparent 71%) 250px 18px / 480px 96px repeat-x,
+    linear-gradient(#f0ccb0, #f0ccb0) 0 66px / 100% 100% no-repeat;
   animation-direction: alternate-reverse;
 }
 
-@keyframes dt-drift {
+@keyframes af-drift {
   from { transform: translateX(-10px); }
   to { transform: translateX(10px); }
 }
 
 /* A pale band of heat haze along the horizon. */
-.dt-haze {
+.af-haze {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 22%;
   height: 12%;
   background: linear-gradient(transparent, rgb(253 246 236 / 0.55) 50%, transparent);
-  animation: dt-breathe 14s ease-in-out infinite alternate;
+  animation: af-breathe 14s ease-in-out infinite alternate;
 }
 
-.dt-ground {
+.af-ground {
   position: absolute;
   left: -4%;
   width: 108%;
@@ -141,58 +142,93 @@
     linear-gradient(var(--sand-1), var(--sand-2)) 0 40px / 100% 100% no-repeat;
 }
 
-/* ---- saguaros --------------------------------------------------------------------- */
+/* ---- camelthorn acacias and grass ------------------------------------------------ */
 
-.dt-saguaro {
+/* The trunk leans a little (--lean) and forks into two branches under a flat, wide crown. */
+.af-acacia {
   position: absolute;
   left: var(--x);
   bottom: 9%;
-  width: 26px;
+  width: 11px;
   height: var(--h);
   translate: -50% 0;
-  border-radius: 13px 13px 3px 3px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 5px, rgb(255 255 255 / 0.2) 5px 7px),
-    var(--c);
+  rotate: var(--lean);
+  transform-origin: 50% 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #c3ab95, #b29a84);
 }
 
-/* An arm: a bar out from the trunk that bends up, drawn as two borders of one box with a
-   rounded cap on top. */
-.dt-saguaro-arm {
+.af-acacia-branch {
   position: absolute;
-  bottom: var(--at);
-  width: 22px;
-  height: 52px;
-  box-sizing: border-box;
-  border: 0 solid var(--c);
-  border-bottom-width: 12px;
+  bottom: 52%;
+  width: 7px;
+  height: 52%;
+  border-radius: 4px;
+  background: inherit;
+  transform-origin: 50% 100%;
 }
-.dt-saguaro-arm-left {
-  right: calc(100% - 4px);
-  border-left-width: 12px;
-  border-bottom-left-radius: 16px;
+.af-acacia-branch-left { left: 1px; rotate: -30deg; }
+.af-acacia-branch-right { right: 1px; rotate: 32deg; }
+
+/* The umbrella crown: a flat oval with a shaded underside and two soft bumps on top; it stays
+   level whichever way the trunk leans, and stirs a little in the breeze. */
+.af-acacia-crown {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 8px);
+  width: var(--w);
+  height: calc(var(--w) * 0.2);
+  translate: -50% 0;
+  rotate: calc(var(--lean) * -1);
+  border-radius: 50% 50% 46% 46% / 70% 70% 30% 30%;
+  background:
+    linear-gradient(transparent 58%, rgb(110 130 95 / 0.16) 58%),
+    radial-gradient(ellipse at 50% 25%, color-mix(in oklab, var(--c) 80%, white), var(--c) 70%);
+  animation: af-stir 12s ease-in-out infinite alternate;
 }
-.dt-saguaro-arm-right {
-  left: calc(100% - 4px);
-  height: 44px;
-  border-right-width: 12px;
-  border-bottom-right-radius: 16px;
-}
-.dt-saguaro-arm::before {
+.af-acacia-crown::before,
+.af-acacia-crown::after {
   content: "";
   position: absolute;
-  top: -6px;
-  width: 12px;
-  height: 12px;
+  top: -28%;
+  width: 42%;
+  height: 70%;
   border-radius: 50%;
-  background: var(--c);
+  background: color-mix(in oklab, var(--c) 88%, white);
 }
-.dt-saguaro-arm-left::before { left: -12px; }
-.dt-saguaro-arm-right::before { right: -12px; }
+.af-acacia-crown::before { left: 12%; }
+.af-acacia-crown::after { right: 14%; width: 36%; top: -20%; }
+
+@keyframes af-stir {
+  from { translate: -52% 0; }
+  to { translate: -48% 0; }
+}
+
+/* Dry grass: a spiky tuft that sways gently. */
+.af-tuft,
+.af-grass {
+  position: absolute;
+  background: linear-gradient(var(--c), color-mix(in oklab, var(--c) 78%, #b39b6a));
+  clip-path: polygon(0 100%, 7% 34%, 15% 86%, 25% 0, 35% 80%, 47% 12%, 57% 78%, 69% 4%, 79% 82%, 90% 28%, 100% 100%);
+  transform-origin: 50% 100%;
+  animation: af-sway 8s ease-in-out infinite alternate;
+}
+.af-tuft {
+  left: var(--x);
+  bottom: 10%;
+  width: calc(44px * var(--s));
+  height: calc(30px * var(--s));
+  translate: -50% 0;
+}
+
+@keyframes af-sway {
+  from { rotate: -2deg; }
+  to { rotate: 2deg; }
+}
 
 /* ---- calm middle: a soft haze where page content sits, so text never competes with the scene */
 
-.dt-veil {
+.af-veil {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 40% 46% at 50% 50%, rgb(250 243 234 / 0.62), rgb(250 243 234 / 0.3) 60%, transparent 100%);
@@ -200,7 +236,7 @@
 
 /* ---- drifting dust ---------------------------------------------------------------- */
 
-.dt-dust {
+.af-dust {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -209,10 +245,10 @@
   border-radius: 50%;
   background: rgb(255 246 230 / 0.95);
   opacity: 0;
-  animation: dt-dust var(--dur) ease-in-out var(--d) infinite;
+  animation: af-dust var(--dur) ease-in-out var(--d) infinite;
 }
 
-@keyframes dt-dust {
+@keyframes af-dust {
   0% { opacity: 0; transform: translate(0, 0); }
   25% { opacity: 0.8; }
   50% { transform: translate(50px, -14px); }
@@ -220,118 +256,67 @@
   100% { opacity: 0; transform: translate(110px, -6px); }
 }
 
-/* ---- prickly pear and stones in the bottom corners --------------------------------- */
+/* ---- boulders and dry grass in the bottom corners -------------------------------- */
 
-.dt-corner {
+.af-corner {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 300px;
-  height: 220px;
+  height: 200px;
   transform-origin: 0 100%;
 }
 /* Mirrored around its left edge, which sits on the screen's right edge. */
-.dt-corner-right {
+.af-corner-right {
   left: 100%;
   scale: -1 1;
 }
 
-.dt-stone {
+.af-stone {
   position: absolute;
   border-radius: 50% 50% 0 0 / 85% 85% 0 0;
-  background: linear-gradient(#e5cbb5, #d9bca3);
+  background: linear-gradient(#e6c4ad, #d9b298);
 }
-.dt-stone-big {
+.af-stone-big {
   left: -50px;
   bottom: -30px;
   width: 220px;
-  height: 110px;
+  height: 120px;
 }
-.dt-stone-small {
-  left: 180px;
+.af-stone-mid {
+  left: 110px;
+  bottom: -10px;
+  width: 110px;
+  height: 74px;
+  border-radius: 48% 52% 0 0 / 90% 90% 0 0;
+  background: linear-gradient(#eacdb8, #dcb8a0);
+}
+.af-stone-small {
+  left: 200px;
   bottom: -14px;
-  width: 96px;
-  height: 46px;
-  background: linear-gradient(#ead4c0, #dec4ad);
+  width: 90px;
+  height: 44px;
+  background: linear-gradient(#edd3bf, #e0bfa7);
 }
 
-/* Prickly pear pads: rounded ovals with little dots of spines. */
-.dt-pear {
-  position: absolute;
-  width: 56px;
-  height: 68px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, rgb(255 255 255 / 0.55) 0 1.2px, transparent 1.6px) 4px 6px / 13px 13px,
-    radial-gradient(ellipse at 40% 35%, #bfd4b4, #a8c39f 70%);
-  transform-origin: 50% 100%;
-}
-.dt-pear-1 { left: 62px; bottom: 44px; rotate: -10deg; }
-.dt-pear-2 { left: 96px; bottom: 100px; rotate: 16deg; width: 50px; height: 62px; }
-.dt-pear-3 { left: 30px; bottom: 96px; rotate: -32deg; width: 46px; height: 58px; }
-.dt-pear-4 { left: 130px; bottom: 36px; rotate: 22deg; width: 44px; height: 54px; }
-
-.dt-bloom {
-  position: absolute;
-  left: calc(50% - 8px);
-  top: -9px;
-  width: 16px;
-  height: 13px;
-  border-radius: 50% 50% 40% 40%;
-  background: radial-gradient(circle at 50% 70%, #f6e6c4 0 2.5px, var(--c) 3px);
-}
-
-/* ---- tumbleweed ------------------------------------------------------------------- */
-
-/* --x is where it comes to rest, as its distance from its own screen edge (%). On the right
-   it is mirrored, so it always rolls in from its edge. */
-.dt-tumble-spot {
-  position: absolute;
-  left: calc(var(--x) * 1%);
-  bottom: 6%;
-}
-.dt-side-right.dt-tumble-spot {
-  left: auto;
-  right: calc(var(--x) * 1%);
-  scale: -1 1;
-}
-
-/* Hidden past its edge for a while, rolls in and slows down, rests, then a gust rolls it out. */
-.dt-tumbleweed {
-  --off: calc(-1 * (var(--x) * 1vw + 80px));
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 2px solid rgb(200 170 135 / 0.7);
-  box-sizing: border-box;
-  background:
-    repeating-conic-gradient(rgb(196 165 128 / 0.75) 0 5deg, transparent 5deg 26deg),
-    repeating-radial-gradient(circle, transparent 0 5px, rgb(196 165 128 / 0.6) 5px 6.5px);
-  translate: var(--off) 0;
-  animation: dt-tumble var(--trip) linear var(--d) infinite;
-}
-
-@keyframes dt-tumble {
-  0%, 40% { translate: var(--off) 0; rotate: -720deg; animation-timing-function: cubic-bezier(0.2, 0.6, 0.35, 1); }
-  55% { translate: 0 0; rotate: 0deg; }
-  80% { translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  95%, 100% { translate: var(--off) 0; rotate: -720deg; }
-}
+.af-grass-1 { left: 30px; bottom: 78px; width: 110px; height: 70px; }
+.af-grass-2 { left: 150px; bottom: 52px; width: 86px; height: 56px; animation-direction: alternate-reverse; }
+.af-grass-3 { left: 215px; bottom: 16px; width: 76px; height: 46px; }
 
 /* ==== animals: simple rounded shapes, muted colors, slow occasional motion ==== */
 
 /* ---- meerkats --------------------------------------------------------------------- */
 
 /* Animal spots grow by --k from their bottom middle; --flip mirrors the ones on the right. */
-.dt-meerkat-spot,
-.dt-fox-spot,
-.dt-rock-spot {
+.af-meerkat-spot,
+.af-fox-spot,
+.af-rock-spot {
   --flip: 1;
   transform-origin: 50% 100%;
   scale: calc(var(--flip) * var(--k)) var(--k);
 }
 
-.dt-meerkat-spot {
+.af-meerkat-spot {
   position: absolute;
   left: calc(var(--x) - 80px);
   bottom: 8%;
@@ -340,7 +325,7 @@
 }
 
 /* The burrow clips the meerkats at the mound, so one can sink out of sight. */
-.dt-burrow {
+.af-burrow {
   position: absolute;
   left: 0;
   bottom: 14px;
@@ -353,7 +338,7 @@
   gap: 2px;
 }
 
-.dt-mound {
+.af-mound {
   position: absolute;
   left: -16px;
   bottom: 0;
@@ -364,30 +349,30 @@
 }
 
 /* Front-facing, about 46px by 100px. */
-.dt-meerkat {
+.af-meerkat {
   position: relative;
   flex: none;
   width: 46px;
   height: 100px;
   transform-origin: 50% 100%;
 }
-.dt-meerkat-0 { scale: 0.9; }
-.dt-meerkat-2 { scale: 0.82; }
+.af-meerkat-0 { scale: 0.9; }
+.af-meerkat-2 { scale: 0.82; }
 
 /* The middle meerkat ducks into the burrow now and then. */
-.dt-meerkat-ducks {
-  translate: 0 calc(var(--duck) * (1 - var(--up)) * 112px);
-  animation: dt-duck 15s ease-in-out var(--d) infinite;
-  transition: --up 0.4s ease-out;
+.af-meerkat-ducks {
+  translate: 0 calc(var(--af-duck) * (1 - var(--af-up)) * 112px);
+  animation: af-duck 15s ease-in-out var(--d) infinite;
+  transition: --af-up 0.4s ease-out;
 }
 
-@keyframes dt-duck {
-  0%, 58% { --duck: 0; }
-  63%, 76% { --duck: 1; }
-  82%, 100% { --duck: 0; }
+@keyframes af-duck {
+  0%, 58% { --af-duck: 0; }
+  63%, 76% { --af-duck: 1; }
+  82%, 100% { --af-duck: 0; }
 }
 
-.dt-meerkat-tail {
+.af-meerkat-tail {
   position: absolute;
   left: 32px;
   bottom: 0;
@@ -399,7 +384,7 @@
   rotate: 20deg;
 }
 
-.dt-meerkat-body {
+.af-meerkat-body {
   position: absolute;
   left: 8px;
   bottom: 0;
@@ -409,7 +394,7 @@
   background: var(--fur);
 }
 
-.dt-meerkat-belly {
+.af-meerkat-belly {
   position: absolute;
   left: 7px;
   top: 16px;
@@ -419,7 +404,7 @@
   background: #eddcc6;
 }
 
-.dt-meerkat-foot {
+.af-meerkat-foot {
   position: absolute;
   bottom: 0;
   width: 12px;
@@ -427,10 +412,10 @@
   border-radius: 50%;
   background: #cfb391;
 }
-.dt-meerkat-foot-left { left: 8px; }
-.dt-meerkat-foot-right { right: 8px; }
+.af-meerkat-foot-left { left: 8px; }
+.af-meerkat-foot-right { right: 8px; }
 
-.dt-meerkat-head {
+.af-meerkat-head {
   position: absolute;
   left: 9px;
   bottom: 58px;
@@ -439,17 +424,17 @@
   border-radius: 50% 50% 46% 46% / 54% 54% 46% 46%;
   background: var(--fur);
   transform-origin: 50% 100%;
-  animation: dt-look var(--look) ease-in-out var(--d) infinite;
+  animation: af-look var(--look) ease-in-out var(--d) infinite;
 }
 
 /* A look one way, then the other, then back. */
-@keyframes dt-look {
+@keyframes af-look {
   0%, 40%, 88%, 100% { rotate: 0deg; translate: 0 0; }
   46%, 58% { rotate: -9deg; translate: -2px 0; }
   66%, 80% { rotate: 9deg; translate: 2px 0; }
 }
 
-.dt-meerkat-ear {
+.af-meerkat-ear {
   position: absolute;
   top: 9px;
   width: 7px;
@@ -457,33 +442,33 @@
   border-radius: 50%;
   background: #8f7866;
 }
-.dt-meerkat-ear-left { left: -2px; }
-.dt-meerkat-ear-right { right: -2px; }
+.af-meerkat-ear-left { left: -2px; }
+.af-meerkat-ear-right { right: -2px; }
 
-.dt-meerkat-face {
+.af-meerkat-face {
   position: absolute;
   inset: 0;
 }
 
 /* Dark eye patches with a bright eye in each. */
-.dt-meerkat-patch {
+.af-meerkat-patch {
   position: absolute;
   top: 10px;
   width: 8px;
   height: 10px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 45%, #f6efe4 0 1px, #2f3439 1.4px 2.2px, #8a7563 2.6px);
-  animation: dt-blink 8s 2s infinite;
+  animation: af-blink 8s 2s infinite;
 }
-.dt-meerkat-patch-left { left: 5px; rotate: 18deg; }
-.dt-meerkat-patch-right { right: 5px; rotate: -18deg; }
+.af-meerkat-patch-left { left: 5px; rotate: 18deg; }
+.af-meerkat-patch-right { right: 5px; rotate: -18deg; }
 
-@keyframes dt-blink {
+@keyframes af-blink {
   0%, 94%, 100% { scale: 1 1; }
   96% { scale: 1 0.15; }
 }
 
-.dt-meerkat-nose {
+.af-meerkat-nose {
   position: absolute;
   left: calc(50% - 3px);
   bottom: 4px;
@@ -494,7 +479,7 @@
 }
 
 /* Arms hang from the shoulders with the paws held in front of the chest. */
-.dt-meerkat-arm {
+.af-meerkat-arm {
   position: absolute;
   bottom: 34px;
   width: 7px;
@@ -503,59 +488,60 @@
   background: #d0b493;
   transform-origin: 50% 3px;
 }
-.dt-meerkat-arm-left { left: 10px; rotate: -30deg; }
-.dt-meerkat-arm-right { right: 10px; rotate: 30deg; }
+.af-meerkat-arm-left { left: 10px; rotate: -30deg; }
+.af-meerkat-arm-right { right: 10px; rotate: 30deg; }
 
-/* ---- fennec fox ------------------------------------------------------------------- */
+/* ---- bat-eared fox ---------------------------------------------------------------- */
 
-.dt-fox-spot {
+.af-fox-spot {
   position: absolute;
   left: calc(var(--x) - 45px);
   bottom: 7%;
 }
 /* On the right it is mirrored, so its tail always curls out toward its screen edge. */
-.dt-side-right.dt-fox-spot {
+.af-side-right.af-fox-spot {
   --flip: -1;
 }
 
 /* Sitting, front-facing, about 90px by 112px. */
-.dt-fox {
-  --coat: #efcfae;
+.af-fox {
+  --coat: #e2d1bd;
+  --dark: #9c8b7e;
   position: relative;
   width: 90px;
   height: 112px;
 }
 
-.dt-fox-tail {
+.af-fox-tail {
   position: absolute;
   left: 52px;
   bottom: 0;
   width: 62px;
   height: 24px;
   border-radius: 50%;
-  background: linear-gradient(90deg, #e8c39f 68%, #f8eee2 68%);
+  background: linear-gradient(90deg, #d7c3ad 70%, var(--dark) 70%); /* dark-tipped tail */
   transform-origin: 10% 50%;
   rotate: -8deg;
-  animation: dt-swish 9s ease-in-out var(--d) infinite;
+  animation: af-swish 9s ease-in-out var(--d) infinite;
 }
 
-@keyframes dt-swish {
+@keyframes af-swish {
   0%, 70%, 100% { rotate: -8deg; }
   76%, 86% { rotate: -20deg; }
   81% { rotate: -2deg; }
 }
 
-.dt-fox-body {
+.af-fox-body {
   position: absolute;
   left: 17px;
   bottom: 0;
   width: 56px;
   height: 64px;
   border-radius: 46% 46% 42% 42% / 58% 58% 42% 42%;
-  background: radial-gradient(ellipse at 50% 30%, #f3dbc0, #e8c39f 75%);
+  background: radial-gradient(ellipse at 50% 30%, #ede2d4, #d7c3ad 75%);
 }
 
-.dt-fox-chest {
+.af-fox-chest {
   position: absolute;
   left: 15px;
   top: 8px;
@@ -566,19 +552,19 @@
 }
 
 /* Front legs straight down in front of the chest; each turns around its shoulder. */
-.dt-fox-leg {
+.af-fox-leg {
   position: absolute;
   bottom: 0;
   width: 11px;
   height: 36px;
   border-radius: 999px;
-  background: #e5be9a;
+  background: linear-gradient(#cdb9a4 30%, var(--dark) 30%); /* dark legs */
   transform-origin: 50% 4px;
 }
-.dt-fox-leg-left { left: 30px; }
-.dt-fox-leg-right { right: 30px; }
+.af-fox-leg-left { left: 30px; }
+.af-fox-leg-right { right: 30px; }
 
-.dt-fox-head {
+.af-fox-head {
   position: absolute;
   left: 22px;
   bottom: 56px;
@@ -589,50 +575,52 @@
 }
 
 /* The big ears, pale inside; the right one twitches now and then. */
-.dt-fox-ear {
+/* Huge, broad ears, pale inside with a dark rim. */
+.af-fox-ear {
   position: absolute;
-  bottom: 22px;
-  width: 22px;
+  bottom: 18px;
+  width: 27px;
   height: 42px;
-  border-radius: 50% 50% 40% 40% / 85% 85% 15% 15%;
-  background: radial-gradient(ellipse 30% 45% at 50% 60%, #f6dccb 90%, var(--coat));
+  border-radius: 50% 50% 40% 40% / 80% 80% 20% 20%;
+  background: radial-gradient(ellipse 50% 56% at 50% 62%, #f4e6da 52%, var(--coat) 62% 80%, var(--dark) 86%);
   transform-origin: 50% 100%;
 }
-.dt-fox-ear-left { left: -6px; rotate: -24deg; }
-.dt-fox-ear-right {
-  right: -6px;
-  rotate: 24deg;
-  animation: dt-twitch 11s ease-in-out var(--d) infinite;
+.af-fox-ear-left { left: -9px; rotate: -28deg; }
+.af-fox-ear-right {
+  right: -9px;
+  rotate: 28deg;
+  animation: af-twitch 11s ease-in-out var(--d) infinite;
 }
 
-@keyframes dt-twitch {
-  0%, 80%, 86%, 100% { rotate: 24deg; }
-  83% { rotate: 36deg; }
+@keyframes af-twitch {
+  0%, 80%, 86%, 100% { rotate: 28deg; }
+  83% { rotate: 40deg; }
 }
 
-.dt-fox-face {
+.af-fox-face {
   position: absolute;
   inset: 0;
 }
 
-.dt-fox-eyes {
+.af-fox-eyes {
   position: absolute;
-  top: 14px;
-  left: 11px;
-  right: 11px;
+  top: 13px;
+  left: 9px;
+  right: 9px;
   display: flex;
   justify-content: space-between;
 }
 
-.dt-fox-eye {
-  width: 7px;
-  height: 7px;
+/* Each eye sits in a patch of the dark mask. */
+.af-fox-eye {
+  width: 10px;
+  height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff 0 1px, #3f464e 1.4px);
-  animation: dt-blink 9s 3s infinite;
+  background: radial-gradient(circle at 45% 45%, #fff 0 1px, #2f3439 1.4px 2.8px, var(--dark) 3.2px);
+  animation: af-blink 9s 3s infinite;
 }
 
-.dt-fox-muzzle {
+.af-fox-muzzle {
   position: absolute;
   left: calc(50% - 12px);
   bottom: 2px;
@@ -642,7 +630,7 @@
   background: #f8eee2;
 }
 
-.dt-fox-nose {
+.af-fox-nose {
   position: absolute;
   left: calc(50% - 3.5px);
   bottom: 11px;
@@ -654,7 +642,7 @@
 
 /* ---- lizard on a rock ------------------------------------------------------------- */
 
-.dt-rock-spot {
+.af-rock-spot {
   position: absolute;
   left: calc(var(--x) - 55px);
   bottom: 11%;
@@ -662,11 +650,11 @@
   height: 60px;
 }
 /* On the right the rock and lizard are mirrored, so it faces the middle. */
-.dt-side-right.dt-rock-spot {
+.af-side-right.af-rock-spot {
   --flip: -1;
 }
 
-.dt-rock {
+.af-rock {
   position: absolute;
   left: 0;
   bottom: 0;
@@ -676,7 +664,7 @@
   background: linear-gradient(#e4cbb6, #d8bba2);
 }
 
-.dt-lizard-face {
+.af-lizard-face {
   position: absolute;
   left: 12px;
   bottom: 24px;
@@ -685,20 +673,20 @@
 }
 
 /* Side view, facing right; a few quick push-ups now and then. */
-.dt-lizard {
-  --scale: #bcc8a0;
+.af-lizard {
+  --scale: #b4c3de; /* an agama: blue body, peach head */
   position: relative;
   width: 90px;
   height: 34px;
-  animation: dt-pushups var(--pushups) ease-in-out var(--d) infinite;
+  animation: af-pushups var(--pushups) ease-in-out var(--d) infinite;
 }
 
-@keyframes dt-pushups {
+@keyframes af-pushups {
   0%, 78%, 81%, 84%, 87%, 90%, 100% { translate: 0 0; }
   79.5%, 82.5%, 85.5%, 88.5% { translate: 0 -4px; }
 }
 
-.dt-lizard-tail {
+.af-lizard-tail {
   position: absolute;
   left: 0;
   bottom: 6px;
@@ -709,16 +697,16 @@
   clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
   transform-origin: 100% 50%;
   rotate: -8deg;
-  animation: dt-flick 7s ease-in-out var(--d) infinite;
+  animation: af-flick 7s ease-in-out var(--d) infinite;
 }
 
-@keyframes dt-flick {
+@keyframes af-flick {
   0%, 84%, 100% { rotate: -8deg; }
   88% { rotate: 6deg; }
   92% { rotate: -14deg; }
 }
 
-.dt-lizard-body {
+.af-lizard-body {
   position: absolute;
   left: 30px;
   bottom: 5px;
@@ -730,19 +718,19 @@
     var(--scale);
 }
 
-.dt-lizard-head {
+.af-lizard-head {
   position: absolute;
   left: 62px;
   bottom: 8px;
   width: 22px;
   height: 13px;
   border-radius: 50% 62% 45% 45%;
-  background: var(--scale);
+  background: #eec0a0;
   transform-origin: 10% 70%;
   transition: rotate 0.4s ease;
 }
 
-.dt-lizard-eye {
+.af-lizard-eye {
   position: absolute;
   right: 6px;
   top: 3px;
@@ -753,86 +741,86 @@
 }
 
 /* Legs hang from their top end; the far ones are a shade darker. */
-.dt-lizard-leg {
+.af-lizard-leg {
   position: absolute;
   bottom: 1px;
   width: 4.5px;
   height: 11px;
   border-radius: 999px;
-  background: #aebb90;
+  background: #a4b4d2;
   transform-origin: 50% 2px;
 }
-.dt-lizard-leg-far { background: #a1ae84; }
-.dt-lizard-leg-back { left: 35px; rotate: 32deg; }
-.dt-lizard-leg-front { left: 60px; rotate: -24deg; }
-.dt-lizard-leg-wave { left: 54px; }
-.dt-lizard-leg-far.dt-lizard-leg-back { left: 40px; rotate: -16deg; }
-.dt-lizard-leg-far.dt-lizard-leg-front { left: 55px; rotate: 22deg; }
+.af-lizard-leg-far { background: #97a7c5; }
+.af-lizard-leg-back { left: 35px; rotate: 32deg; }
+.af-lizard-leg-front { left: 60px; rotate: -24deg; }
+.af-lizard-leg-wave { left: 54px; }
+.af-lizard-leg-far.af-lizard-leg-back { left: 40px; rotate: -16deg; }
+.af-lizard-leg-far.af-lizard-leg-front { left: 55px; rotate: 22deg; }
 
 /* ---- phones: smaller animals and corners, so the content stays readable ---------------- */
 
 @media (max-width: 640px) {
-  .dt-scene {
+  .af-scene {
     --k: 0.8;
   }
-  .dt-saguaro {
+  .af-acacia {
     height: calc(var(--h) * 0.6);
   }
-  .dt-corner {
+  .af-acacia-crown {
+    width: calc(var(--w) * 0.6);
+  }
+  .af-corner {
     scale: 0.55;
   }
-  .dt-corner-right {
+  .af-corner-right {
     scale: -0.55 0.55;
   }
 }
 
 /* ---- calm mode -------------------------------------------------------------------- */
 
-/* Motion off: everything holds still; the tumbleweed rests where it stops. */
+/* Motion off: everything holds still. */
 @media (prefers-reduced-motion: reduce) {
-  .dt-scene *,
-  .dt-scene *::before,
-  .dt-scene *::after {
+  .af-scene *,
+  .af-scene *::before,
+  .af-scene *::after {
     animation: none !important;
     transition: none !important;
   }
-  .dt-tumbleweed {
-    translate: 0 0;
-  }
-  .dt-dust {
+  .af-dust {
     opacity: 0.5;
   }
 }
 
 /* ---- thumbs-up -------------------------------------------------------------------- */
 
-/* thumbsUp() adds .dt-cheer to the scene: every meerkat raises its right paw (a ducked one pops
+/* thumbsUp() adds .af-cheer to the scene: every meerkat raises its right paw (a ducked one pops
    up first), the fox raises its right front paw beside its head and the lizard lifts a front
    leg. Each paw closes into a fist, turned back against its limb's rotation so the thumb points
    straight up; once up, it pumps twice. thumbsDown() takes the class away again and everyone
    goes back to what they were doing. */
 
-.dt-scene.dt-cheer .dt-meerkat-ducks {
-  --up: 1;
+.af-scene.af-cheer .af-meerkat-ducks {
+  --af-up: 1;
 }
 
 /* Meerkats. */
-.dt-meerkat-arm-right {
+.af-meerkat-arm-right {
   transition:
     rotate 0.5s cubic-bezier(0.3, 1.4, 0.6, 1),
     height 0.4s ease;
 }
-.dt-scene.dt-cheer .dt-meerkat-arm-right {
+.af-scene.af-cheer .af-meerkat-arm-right {
   height: 26px;
   rotate: -160deg;
-  animation: dt-meerkat-pump 0.6s ease-in-out 0.55s 2;
+  animation: af-meerkat-pump 0.6s ease-in-out 0.55s 2;
 }
 
-@keyframes dt-meerkat-pump {
+@keyframes af-meerkat-pump {
   50% { rotate: -140deg; }
 }
 
-.dt-meerkat-fist {
+.af-meerkat-fist {
   position: absolute;
   left: calc(50% - 6.5px);
   top: calc(100% - 7px);
@@ -844,7 +832,7 @@
   scale: 0;
   transition: scale 0.15s ease;
 }
-.dt-meerkat-fist::after {
+.af-meerkat-fist::after {
   content: "";
   position: absolute;
   left: 1px;
@@ -856,44 +844,44 @@
   transform-origin: 50% 100%;
   rotate: -14deg;
 }
-.dt-scene.dt-cheer .dt-meerkat-fist {
+.af-scene.af-cheer .af-meerkat-fist {
   scale: 1;
   transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.3s;
 }
-.dt-cheer .dt-meerkat-1 .dt-meerkat-arm-right { transition-delay: 0.12s; }
-.dt-cheer .dt-meerkat-2 .dt-meerkat-arm-right { transition-delay: 0.24s; }
+.af-cheer .af-meerkat-1 .af-meerkat-arm-right { transition-delay: 0.12s; }
+.af-cheer .af-meerkat-2 .af-meerkat-arm-right { transition-delay: 0.24s; }
 
 /* Fox. */
-.dt-fox-leg-right {
+.af-fox-leg-right {
   transition:
     rotate 0.55s cubic-bezier(0.3, 1.4, 0.6, 1),
     height 0.4s ease;
 }
-.dt-scene.dt-cheer .dt-fox-leg-right {
+.af-scene.af-cheer .af-fox-leg-right {
   z-index: 1;
   height: 46px;
   rotate: -128deg;
   transition-delay: 0.1s;
-  animation: dt-fox-pump 0.6s ease-in-out 0.65s 2;
+  animation: af-fox-pump 0.6s ease-in-out 0.65s 2;
 }
 
-@keyframes dt-fox-pump {
+@keyframes af-fox-pump {
   50% { rotate: -112deg; }
 }
 
-.dt-fox-fist {
+.af-fox-fist {
   position: absolute;
   left: calc(50% - 9px);
   top: calc(100% - 9px);
   width: 18px;
   height: 16px;
   border-radius: 6px;
-  background: #ddb48f;
+  background: var(--dark);
   rotate: 128deg;
   scale: 0;
   transition: scale 0.15s ease;
 }
-.dt-fox-fist::after {
+.af-fox-fist::after {
   content: "";
   position: absolute;
   left: 1px;
@@ -905,49 +893,49 @@
   transform-origin: 50% 100%;
   rotate: -14deg;
 }
-.dt-scene.dt-cheer .dt-fox-fist {
+.af-scene.af-cheer .af-fox-fist {
   scale: 1;
   transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.4s;
 }
 
 /* Lizard: the near front leg swings up and forward, and the head lifts. */
-.dt-lizard-leg-wave {
+.af-lizard-leg-wave {
   transition:
     rotate 0.5s cubic-bezier(0.3, 1.4, 0.6, 1),
     height 0.4s ease,
     width 0.4s ease,
     background-color 0.4s ease;
 }
-.dt-scene.dt-cheer .dt-lizard-leg-wave {
+.af-scene.af-cheer .af-lizard-leg-wave {
   width: 5.5px;
   height: 18px;
-  background: #97a57b;
+  background: #8d9dbd;
   rotate: 192deg;
   transition-delay: 0.2s;
-  animation: dt-lizard-pump 0.6s ease-in-out 0.75s 2;
+  animation: af-lizard-pump 0.6s ease-in-out 0.75s 2;
 }
 
-@keyframes dt-lizard-pump {
+@keyframes af-lizard-pump {
   50% { rotate: 210deg; }
 }
 
-.dt-scene.dt-cheer .dt-lizard-head {
+.af-scene.af-cheer .af-lizard-head {
   rotate: -14deg;
 }
 
-.dt-lizard-fist {
+.af-lizard-fist {
   position: absolute;
   left: calc(50% - 6px);
   top: calc(100% - 6px);
   width: 12px;
   height: 11px;
   border-radius: 4px;
-  background: #97a57b;
+  background: #8d9dbd;
   rotate: -192deg;
   scale: 0;
   transition: scale 0.15s ease;
 }
-.dt-lizard-fist::after {
+.af-lizard-fist::after {
   content: "";
   position: absolute;
   left: 0.5px;
@@ -959,7 +947,7 @@
   transform-origin: 50% 100%;
   rotate: -14deg;
 }
-.dt-scene.dt-cheer .dt-lizard-fist {
+.af-scene.af-cheer .af-lizard-fist {
   scale: 1;
   transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.5s;
 }

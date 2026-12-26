@@ -1,15 +1,15 @@
 /**
- * Desert background: a calm pastel desert with mesas, dunes and cacti, a family of meerkats on
- * their burrow, a lizard on a rock, a fennec fox and the occasional tumbleweed, drawn entirely
- * with CSS (desert.css).
+ * African desert background: a calm pastel Kalahari with red dunes, rocky koppies, camelthorn
+ * acacias and dry grass, a meerkat family on its burrow, an agama lizard on a rock and a
+ * bat-eared fox, drawn entirely with CSS (african-desert.css).
  *
- * Plain browser JavaScript, no build step. Load desert.css and this file, then:
+ * Plain browser JavaScript, no build step. Load african-desert.css and this file, then:
  *
- *   const desert = mountDesert(document.body);              // new random layout
- *   const same = mountDesert(document.body, { seed: 42 });  // the same layout every time
- *   desert.thumbsUp();                                      // every animal gives a thumbs-up for 2 seconds
- *   desert.thumbsDown();                                    // back to the calm scene right away
- *   desert.remove();                                        // take it away again
+ *   const desert = mountAfricanDesert(document.body);              // new random layout
+ *   const same = mountAfricanDesert(document.body, { seed: 42 });  // the same layout every time
+ *   desert.thumbsUp();                                             // every animal gives a thumbs-up for 2 seconds
+ *   desert.thumbsDown();                                           // back to the calm scene right away
+ *   desert.remove();                                               // take it away again
  *
  * The scene is fixed to the viewport behind the page; put your content in a positioned element
  * with a z-index above 0. It is hidden from screen readers, and all motion stops when the visitor
@@ -19,7 +19,7 @@
   "use strict";
 
   // ---- layout: random but tidy placement; the same seed always gives the same layout ----------
-  // Animals and cacti stay in the side zones so the middle of the screen (where content goes)
+  // Animals and trees stay in the side zones so the middle of the screen (where content goes)
   // stays clear; the sky in the top-left corner, where the logo sits, stays empty.
 
   /** Small, fast seeded PRNG (mulberry32): returns numbers in [0, 1). */
@@ -34,27 +34,23 @@
     };
   }
 
-  /**
-   * Side zones, in % of the width. Meerkats, fox and the lizard's rock: center. Saguaros: trunk.
-   * Tumbleweed: where it comes to rest, as its distance from its own screen edge.
-   */
+  /** Side zones, in % of the width. Meerkats, fox and the lizard's rock: center. Acacias and grass: stem. */
   const ZONES = {
     meerkats: { left: [17, 20], right: [80, 83] },
     fox: { left: [10, 14], right: [86, 90] },
     rock: { left: [21, 24], right: [76, 79] },
-    saguaro: { left: [3, 25], right: [75, 97] },
-    tumbleweed: [14, 22],
+    acacia: { left: [4, 24], right: [76, 96] },
+    tuft: { left: [2, 26], right: [74, 98] },
     clouds: [55, 88],
   };
 
-  const CACTUS = ["#a9c4a6", "#9fbc9f", "#b2cbac"];
-  const FLOWERS = ["#ebc4c0", "#f0dcae", "#e6dcf1"];
+  const CROWNS = ["#b4c7a2", "#aac09b", "#bccdaa"];
+  const GRASS = ["#e2d3a0", "#d9c891", "#e8dbaf"];
 
   /**
-   * Units: mesas x %, w/h px, `far` = back row; saguaros x %, h px, arms at a % of the height;
-   * clouds x/y %, w px; meerkats/fox/rock side and x %; tumbleweed side, x % from its edge, `trip` =
-   * seconds per visit; dust x/y %. `dur` is seconds per loop, `d` an animation delay in s (negative =
-   * already mid-cycle).
+   * Units: koppies x %, w/h px, `far` = back row; acacias x %, h px (trunk), w px (crown), lean deg;
+   * tufts x %, s = size; clouds x/y %, w px; meerkats/fox/rock side and x %; dust x/y %. `dur` is
+   * seconds per loop, `d` an animation delay in s (negative = already mid-cycle).
    */
   function makeLayout(seed) {
     const rnd = mulberry32(seed);
@@ -69,20 +65,19 @@
     const meerkatSide = rnd() < 0.5 ? "left" : "right";
     const foxSide = meerkatSide === "left" ? "right" : "left";
 
-    const saguaro = (side) =>
-      Array.from({ length: int(1, 2) }, () => ({
-        x: inZone(ZONES.saguaro[side]),
-        h: int(130, 250),
-        armL: rnd() < 0.85 ? int(35, 55) : 0, // % up the trunk; 0 = no arm on that side
-        armR: rnd() < 0.85 ? int(40, 62) : 0,
-        c: pick(CACTUS),
-      }));
+    const acacia = (side) => ({
+      x: inZone(ZONES.acacia[side]),
+      h: int(110, 190),
+      w: int(150, 230),
+      lean: between(-6, 6),
+      c: pick(CROWNS),
+    });
 
-    const mesaRow = (far) =>
-      spread(far ? int(4, 5) : int(3, 4)).map((x) => ({
+    const koppieRow = (far) =>
+      spread(far ? int(4, 6) : int(3, 4)).map((x) => ({
         x,
-        w: far ? int(180, 320) : int(140, 260),
-        h: far ? int(60, 120) : int(40, 90),
+        w: far ? int(160, 300) : int(120, 220),
+        h: far ? int(40, 80) : int(30, 60),
         far,
       }));
 
@@ -91,10 +86,10 @@
       return { look, d: -between(0, look), duck: i === 1 }; // the middle one ducks now and then
     };
 
-    const trip = between(45, 60);
+    const tufts = (side) => Array.from({ length: int(2, 3) }, () => ({ x: inZone(ZONES.tuft[side]), s: between(0.7, 1.2), c: pick(GRASS) }));
 
     return {
-      mesas: [...mesaRow(true), ...mesaRow(false)],
+      koppies: [...koppieRow(true), ...koppieRow(false)],
       clouds: Array.from({ length: int(2, 3) }, () => ({
         x: inZone(ZONES.clouds),
         y: between(8, 24),
@@ -102,8 +97,10 @@
         dur: between(60, 90),
         d: -between(0, 90),
       })),
-      saguaros: [...saguaro("left"), ...saguaro("right")].sort((a, b) => b.h - a.h), // tallest (farthest) first
-      flowers: { left: [pick(FLOWERS), pick(FLOWERS)], right: [pick(FLOWERS), pick(FLOWERS)] },
+      // One camelthorn on each side, sometimes a second, smaller one.
+      acacias: [acacia("left"), acacia("right"), ...(rnd() < 0.5 ? [{ ...acacia(rnd() < 0.5 ? "left" : "right"), h: int(70, 100), w: int(100, 140) }] : [])],
+      tufts: [...tufts("left"), ...tufts("right")],
+      grass: { left: [pick(GRASS), pick(GRASS)], right: [pick(GRASS), pick(GRASS)] },
       dust: Array.from({ length: 10 }, () => ({ x: between(3, 97), y: between(45, 85), dur: between(14, 22), d: -between(0, 22) })),
       meerkats: { side: meerkatSide, x: inZone(ZONES.meerkats[meerkatSide]), mob: [meerkat(0), meerkat(1), meerkat(2)] },
       fox: { side: foxSide, x: inZone(ZONES.fox[foxSide]), d: -between(0, 12) },
@@ -111,7 +108,6 @@
         const pushups = between(14, 20);
         return { side: foxSide, x: inZone(ZONES.rock[foxSide]), pushups, d: -between(0, pushups) };
       })(),
-      tumbleweed: { side: rnd() < 0.5 ? "left" : "right", x: inZone(ZONES.tumbleweed), trip, d: -between(0, trip) },
     };
   }
 
@@ -120,20 +116,20 @@
     return Math.floor(Math.random() * 2 ** 31);
   }
 
-  // ---- drawing: build the scene as an HTML string; desert.css does the rest -------------------
+  // ---- drawing: build the scene as an HTML string; african-desert.css does the rest -----------
   // Plain text, no DOM, so the same code renders in a browser and on a server.
 
   /** Escapes a value for use inside a double-quoted HTML attribute. */
   const attr = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
   /**
-   * One element: `cls` = space-separated class names without the dt- prefix, `style` = CSS custom
+   * One element: `cls` = space-separated class names without the af- prefix, `style` = CSS custom
    * properties (--x …) and plain properties (camelCase), `kids` = child elements (HTML strings).
    */
   function el(cls, style, kids) {
     const classes = cls
       .split(" ")
-      .map((c) => `dt-${c}`)
+      .map((c) => `af-${c}`)
       .join(" ");
     const css = Object.entries(style || {})
       .map(([key, value]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${value}`)
@@ -141,16 +137,20 @@
     return `<div class="${classes}"${css ? ` style="${attr(css)}"` : ""}>${(kids || []).join("")}</div>`;
   }
 
-  /** A flat-topped mesa; the far row sits higher up and paler, behind the far dunes. */
-  const mesa = (m) => el(`mesa${m.far ? " mesa-far" : ""}`, { "--x": `${m.x}%`, "--w": `${m.w}px`, "--h": `${m.h}px` });
+  /** A koppie: a low, rounded hill of piled boulders; the far row sits higher up and paler. */
+  const koppie = (k) => el(`koppie${k.far ? " koppie-far" : ""}`, { "--x": `${k.x}%`, "--w": `${k.w}px`, "--h": `${k.h}px` });
 
-  /** A saguaro: a ribbed trunk with up to two arms that bend upward. */
-  function saguaro(s) {
-    const arms = [];
-    if (s.armL) arms.push(el("saguaro-arm saguaro-arm-left", { "--at": `${s.armL}%` }));
-    if (s.armR) arms.push(el("saguaro-arm saguaro-arm-right", { "--at": `${s.armR}%` }));
-    return el("saguaro", { "--x": `${s.x}%`, "--h": `${s.h}px`, "--c": s.c }, arms);
+  /** A camelthorn acacia: a leaning trunk that forks into two branches under a flat, wide crown. */
+  function acacia(a) {
+    return el("acacia", { "--x": `${a.x}%`, "--h": `${a.h}px`, "--w": `${a.w}px`, "--lean": `${a.lean}deg`, "--c": a.c }, [
+      el("acacia-branch acacia-branch-left"),
+      el("acacia-branch acacia-branch-right"),
+      el("acacia-crown"),
+    ]);
   }
+
+  /** A tuft of dry grass. */
+  const tuft = (t) => el("tuft", { "--x": `${t.x}%`, "--s": t.s, "--c": t.c });
 
   /**
    * One meerkat standing up, front-facing. It looks around now and then (the middle one also
@@ -179,8 +179,9 @@
   }
 
   /**
-   * A fennec fox sitting on the sand: big ears that twitch, a slow blink and a swishing tail.
-   * While cheering it raises its right front paw beside its head, thumb up.
+   * A bat-eared fox sitting on the sand: huge dark-rimmed ears that twitch, a dark mask, a slow
+   * blink and a swishing dark-tipped tail. While cheering it raises its right front paw beside its
+   * head, thumb up.
    */
   function fox(at) {
     return el(`fox-spot side-${at.side}`, { "--x": `${at.x}%`, "--d": `${at.d}s` }, [
@@ -199,8 +200,8 @@
   }
 
   /**
-   * A lizard basking on a flat rock, facing the middle; now and then it does a few push-ups.
-   * While cheering it lifts a front leg with a little fist, thumb up.
+   * An agama lizard (blue body, peach head) basking on a flat rock, facing the middle; now and then
+   * it does a few push-ups. While cheering it lifts a front leg with a little fist, thumb up.
    */
   function lizard(at) {
     return el(`rock-spot side-${at.side}`, { "--x": `${at.x}%`, "--pushups": `${at.pushups}s`, "--d": `${at.d}s` }, [
@@ -219,36 +220,35 @@
     ]);
   }
 
-  /** A clump of prickly pear and rocks in one bottom corner (mirrored on the right). */
-  function corner(side, flowers) {
+  /** Boulders and dry grass in one bottom corner (mirrored on the right). */
+  function corner(side, grass) {
     return el(`corner corner-${side}`, null, [
       el("stone stone-big"),
-      el("pear pear-1"),
-      el("pear pear-2", null, [el("bloom", { "--c": flowers[0] })]),
-      el("pear pear-3", null, [el("bloom", { "--c": flowers[1] })]),
-      el("pear pear-4"),
+      el("stone stone-mid"),
+      el("grass grass-1", { "--c": grass[0] }),
+      el("grass grass-2", { "--c": grass[1] }),
       el("stone stone-small"),
+      el("grass grass-3", { "--c": grass[0] }),
     ]);
   }
 
   /** The whole scene, back to front. `cheer` has every animal give a thumbs-up. */
   function buildScene(layout, cheer) {
-    const tw = layout.tumbleweed;
     const scene = el(cheer ? "scene cheer" : "scene", null, [
       el("sun"),
       ...layout.clouds.map((c) => el("cloud", { "--x": `${c.x}%`, "--y": `${c.y}%`, "--w": `${c.w}px`, "--dur": `${c.dur}s`, "--d": `${c.d}s` })),
-      ...layout.mesas.filter((m) => m.far).map(mesa),
+      ...layout.koppies.filter((k) => k.far).map(koppie),
       el("dunes dunes-far"),
-      ...layout.mesas.filter((m) => !m.far).map(mesa),
+      ...layout.koppies.filter((k) => !k.far).map(koppie),
       el("haze"),
       el("dunes dunes-near"),
-      ...layout.saguaros.map(saguaro),
+      ...[...layout.acacias].sort((a, b) => a.h - b.h).map(acacia), // smaller (farther) trees first
       el("ground"),
+      ...layout.tufts.map(tuft),
       el("veil"),
       ...layout.dust.map((p) => el("dust", { "--x": `${p.x}%`, "--y": `${p.y}%`, "--dur": `${p.dur}s`, "--d": `${p.d}s` })),
-      corner("left", layout.flowers.left),
-      corner("right", layout.flowers.right),
-      el(`tumble-spot side-${tw.side}`, { "--x": tw.x, "--trip": `${tw.trip}s`, "--d": `${tw.d}s` }, [el("tumbleweed")]),
+      corner("left", layout.grass.left),
+      corner("right", layout.grass.right),
       lizard(layout.lizard),
       meerkats(layout.meerkats),
       fox(layout.fox),
@@ -257,31 +257,31 @@
   }
 
   /**
-   * The desert as an HTML string, for rendering on a server (or anywhere without a DOM) so the
-   * scene is there from the very first paint. Pass `{ seed }` to get the same layout again and
+   * The African desert as an HTML string, for rendering on a server (or anywhere without a DOM) so
+   * the scene is there from the very first paint. Pass `{ seed }` to get the same layout again and
    * `{ cheer: true }` to render it already giving a thumbs-up.
    */
-  function renderDesert(options = {}) {
+  function renderAfricanDesert(options = {}) {
     return buildScene(makeLayout(options.seed ?? randomSeed()), options.cheer);
   }
 
   /** Class on the scene root while every animal gives a thumbs-up. */
-  const CHEER = "dt-cheer";
+  const CHEER = "af-cheer";
   /** How long a thumbs-up lasts before everyone goes back to what they were doing (ms). */
   const CHEER_MS = 2000;
 
   /**
-   * Adds the desert as the first child of `container` (usually document.body) and returns
+   * Adds the African desert as the first child of `container` (usually document.body) and returns
    * `{ seed, element, remove, thumbsUp, thumbsDown }`. Pass `{ seed }` to get the same layout
    * again. `thumbsUp()` has every animal raise a paw or leg in a thumbs-up for 2 seconds,
    * `thumbsDown()` puts it back early. `{ cheer: true }` mounts it mid-thumbs-up.
    */
-  function mountDesert(container, options = {}) {
+  function mountAfricanDesert(container, options = {}) {
     if (!container || typeof container.insertAdjacentHTML !== "function") {
-      throw new TypeError("mountDesert: pass the element to put the desert in, e.g. document.body");
+      throw new TypeError("mountAfricanDesert: pass the element to put the African desert in, e.g. document.body");
     }
     const seed = options.seed ?? randomSeed();
-    container.insertAdjacentHTML("afterbegin", renderDesert({ seed, cheer: options.cheer }));
+    container.insertAdjacentHTML("afterbegin", renderAfricanDesert({ seed, cheer: options.cheer }));
     const element = container.firstElementChild;
     let timer;
     const thumbsDown = () => {
@@ -302,7 +302,7 @@
     return { seed, element, remove, thumbsUp, thumbsDown };
   }
 
-  const api = { mountDesert, renderDesert, makeLayout, mulberry32, randomSeed, ZONES };
+  const api = { mountAfricanDesert, renderAfricanDesert, makeLayout, mulberry32, randomSeed, ZONES };
   if (typeof module === "object" && module.exports) module.exports = api; // Node (tests, servers)
-  if (typeof window === "object") Object.assign(window, { mountDesert, renderDesert }); // browsers
+  if (typeof window === "object") Object.assign(window, { mountAfricanDesert, renderAfricanDesert }); // browsers
 })();
