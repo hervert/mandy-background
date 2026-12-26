@@ -1,0 +1,891 @@
+/* Pastel Sahara background, CSS only (no images). Built by sahara.js; every class starts with sa-.
+   Motion is slow on purpose and mostly uses transform/opacity. */
+
+.sa-scene {
+  --k: 1.2; /* size of the animals */
+  --sand-1: #f4dfc2;
+  --sand-2: #edcfaa;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #ede6ec 0%, #f8ebdb 42%, #f8dfc0 100%);
+}
+
+/* ---- sky -------------------------------------------------------------------------- */
+
+.sa-sun {
+  position: absolute;
+  top: -10vmin;
+  right: 12%;
+  width: 48vmin;
+  height: 48vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fdf2d4 0 22%, rgb(253 240 210 / 0.55) 34%, transparent 68%);
+  animation: sa-breathe 18s ease-in-out infinite alternate;
+}
+
+@keyframes sa-breathe {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+.sa-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: calc(var(--w) * 0.14);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 40% 60% at 30% 60%, rgb(255 255 255 / 0.7), transparent 70%),
+    radial-gradient(ellipse 45% 70% at 65% 45%, rgb(255 255 255 / 0.65), transparent 70%);
+  animation: sa-cloud var(--dur) ease-in-out var(--d) infinite alternate;
+}
+
+@keyframes sa-cloud {
+  from { translate: -30px 0; }
+  to { translate: 30px 0; }
+}
+
+/* ---- dunes and ground ------------------------------------------------------------- */
+
+/* A sharp-crested dune (its outline is a clip-path from sahara.js): the slope facing the sun on
+   the right is lit and the other one shaded, split along a line running down from the crest. */
+.sa-dune {
+  position: absolute;
+  left: var(--x);
+  bottom: 12%;
+  width: var(--w);
+  height: var(--h);
+  translate: -50% 0;
+  background:
+    linear-gradient(transparent 55%, rgb(255 246 232 / 0.25)),
+    conic-gradient(at var(--crest) 0, #f6dfc0 0 162deg, #edcba6 162deg);
+}
+.sa-dune-far {
+  bottom: 20%;
+  background: conic-gradient(at var(--crest) 0, #f7eadb 0 162deg, #efdccb 162deg);
+  opacity: 0.95;
+}
+
+/* A pale band of heat haze between the far and near dunes. */
+.sa-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  height: 14%;
+  background: linear-gradient(transparent, rgb(253 245 232 / 0.6) 55%, transparent);
+  animation: sa-breathe 14s ease-in-out infinite alternate;
+}
+
+.sa-ground {
+  position: absolute;
+  left: -4%;
+  width: 108%;
+  bottom: 0;
+  height: 15%;
+  background:
+    repeating-linear-gradient(177deg, transparent 0 24px, rgb(255 255 255 / 0.2) 24px 26px, transparent 26px 50px),
+    radial-gradient(ellipse at 50% 100%, var(--sand-1) 70%, transparent 71%) 0 0 / 340px 56px repeat-x,
+    radial-gradient(ellipse at 50% 100%, var(--sand-1) 70%, transparent 71%) 150px 14px / 420px 60px repeat-x,
+    linear-gradient(var(--sand-1), var(--sand-2)) 0 40px / 100% 100% no-repeat;
+}
+
+/* ---- calm middle: a soft haze where page content sits, so text never competes with the scene */
+
+.sa-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 40% 46% at 50% 50%, rgb(251 243 232 / 0.62), rgb(251 243 232 / 0.3) 60%, transparent 100%);
+}
+
+/* ---- drifting sand ---------------------------------------------------------------- */
+
+.sa-dust {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(255 245 225 / 0.95);
+  opacity: 0;
+  animation: sa-dust var(--dur) ease-in-out var(--d) infinite;
+}
+
+@keyframes sa-dust {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 0.8; }
+  50% { transform: translate(50px, -14px); }
+  75% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(110px, -6px); }
+}
+
+/* ---- corners: the oasis on the camel's side, sandstone on the other ---------------- */
+
+.sa-corner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 320px;
+  height: 260px;
+  transform-origin: 0 100%;
+}
+/* Mirrored around its left edge, which sits on the screen's right edge. */
+.sa-corner-right {
+  left: 100%;
+  scale: -1 1;
+}
+
+/* A date palm: a ringed trunk leaning by --lean, with its crown at the top. */
+.sa-palm {
+  position: absolute;
+  left: var(--x);
+  bottom: 34px;
+  width: 12px;
+  height: var(--h);
+  border-radius: 6px;
+  background: repeating-linear-gradient(0deg, #ccaf8c 0 9px, #bc9e7c 9px 11px);
+  rotate: var(--lean);
+  transform-origin: 50% 100%;
+}
+
+/* The crown: fronds fanning out from one point at the top of the trunk; it sways slowly. */
+.sa-palm-crown {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  rotate: calc(var(--lean) * -0.5);
+  animation: sa-sway 7s ease-in-out var(--d) infinite alternate;
+}
+
+@keyframes sa-sway {
+  from { rotate: calc(var(--lean) * -0.5 - 3deg); }
+  to { rotate: calc(var(--lean) * -0.5 + 3deg); }
+}
+
+/* A frond: a long leaf (lens-shaped, with a pale midrib) turning around its base. */
+.sa-frond {
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 76px;
+  height: 15px;
+  border-radius: 100% 0;
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), rgb(255 255 255 / 0.4) 50%, transparent calc(50% + 1px)),
+    linear-gradient(#b7cda7, #a1bd97);
+  transform-origin: 0 50%;
+}
+.sa-frond-0 { rotate: -172deg; width: 70px; }
+.sa-frond-1 { rotate: -142deg; }
+.sa-frond-2 { rotate: -108deg; width: 62px; }
+.sa-frond-3 { rotate: -72deg; width: 66px; }
+.sa-frond-4 { rotate: -38deg; }
+.sa-frond-5 { rotate: 6deg; width: 72px; }
+.sa-frond-6 { rotate: 158deg; width: 64px; }
+
+.sa-dates {
+  position: absolute;
+  left: -7px;
+  top: 2px;
+  width: 14px;
+  height: 12px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #e7ad7d 0 2.4px, transparent 2.8px) 0 0 / 5px 5px,
+    transparent;
+}
+
+.sa-pool {
+  position: absolute;
+  left: 20px;
+  bottom: 8px;
+  width: 210px;
+  height: 46px;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, rgb(255 255 255 / 0.32) 9px 10.5px),
+    radial-gradient(ellipse at 50% 40%, #d6ebe5, #b8d6cf 70%);
+  box-shadow: 0 0 0 5px #ead4b2;
+  animation: sa-breathe 9s ease-in-out infinite alternate;
+}
+
+/* Reeds and grass around the water: spiky tufts that sway gently. */
+.sa-reeds {
+  position: absolute;
+  background: linear-gradient(#bdd2a6, #a6c095);
+  clip-path: polygon(0 100%, 7% 30%, 15% 86%, 25% 0, 35% 80%, 47% 10%, 57% 78%, 69% 4%, 79% 82%, 90% 26%, 100% 100%);
+  transform-origin: 50% 100%;
+  animation: sa-reed 8s ease-in-out infinite alternate;
+}
+.sa-reeds-1 { left: 0; bottom: 22px; width: 64px; height: 48px; }
+.sa-reeds-2 { left: 180px; bottom: 24px; width: 72px; height: 52px; animation-direction: alternate-reverse; }
+.sa-reeds-3 { left: 104px; bottom: 46px; width: 56px; height: 30px; }
+
+@keyframes sa-reed {
+  from { rotate: -2deg; }
+  to { rotate: 2deg; }
+}
+
+/* Sandstone: rounded blocks with soft horizontal layers. */
+.sa-sandstone {
+  position: absolute;
+  border-radius: 40% 50% 0 0 / 60% 70% 0 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 14px, rgb(255 255 255 / 0.14) 14px 18px),
+    linear-gradient(#e9c5a6, #dcb08d);
+}
+.sa-sandstone-big { left: -40px; bottom: -24px; width: 210px; height: 118px; }
+.sa-sandstone-mid { left: 120px; bottom: -10px; width: 112px; height: 70px; border-radius: 50% 44% 0 0 / 80% 70% 0 0; }
+.sa-sandstone-small { left: 214px; bottom: -10px; width: 72px; height: 36px; }
+
+/* A dry, twiggy shrub. */
+.sa-shrub {
+  position: absolute;
+  left: 150px;
+  bottom: 52px;
+  width: 64px;
+  height: 40px;
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.3) 0 1.5px, transparent 2px) 0 0 / 8px 8px,
+    #c6cba6;
+}
+
+/* ==== animals: simple rounded shapes, muted colors, slow occasional motion ==== */
+
+/* Animal spots grow by --k from their bottom middle; --flip mirrors the ones on the right so the
+   camel and jerboas face the middle and the fox's tail curls out toward its edge. */
+.sa-camel-spot,
+.sa-fox-spot,
+.sa-jerboa-spot {
+  --flip: 1;
+  transform-origin: 50% 100%;
+  scale: calc(var(--flip) * var(--k)) var(--k);
+}
+.sa-side-right.sa-camel-spot,
+.sa-side-right.sa-jerboa-spot {
+  --flip: -1;
+}
+
+/* ---- camel -------------------------------------------------------------------------- */
+
+.sa-camel-spot {
+  position: absolute;
+  left: calc(var(--x) - 80px);
+  bottom: 6%;
+}
+
+/* Side view, facing right, about 160px by 150px. */
+.sa-camel {
+  --hide: #dfbd94;
+  position: relative;
+  width: 160px;
+  height: 150px;
+}
+
+/* Long legs hanging from the shoulder or hip (their top end), with a knobbly knee and a hoof. */
+.sa-camel-leg {
+  position: absolute;
+  bottom: 0;
+  width: 9px;
+  height: 60px;
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse 80% 7% at 50% 52%, rgb(150 115 80 / 0.25), transparent),
+    linear-gradient(var(--hide) 88%, #b99a78 88%);
+  transform-origin: 50% 3px;
+}
+.sa-camel-leg-far {
+  --hide: #cfab82;
+}
+.sa-camel-leg-back { left: 32px; }
+.sa-camel-leg-far.sa-camel-leg-back { left: 42px; }
+.sa-camel-leg-front { left: 96px; }
+.sa-camel-leg-far.sa-camel-leg-front { left: 106px; }
+
+.sa-camel-body {
+  position: absolute;
+  left: 22px;
+  bottom: 52px;
+  width: 100px;
+  height: 44px;
+  border-radius: 50% / 55% 55% 45% 45%;
+  background: radial-gradient(ellipse 50% 40% at 50% 85%, #e9cfab, var(--hide));
+}
+
+/* The hump sits behind the body, in the same color, so the two read as one shape. */
+.sa-camel-hump {
+  position: absolute;
+  left: 42px;
+  bottom: 76px;
+  width: 56px;
+  height: 44px;
+  border-radius: 50% 50% 40% 40% / 90% 90% 10% 10%;
+  background: radial-gradient(ellipse 40% 30% at 45% 30%, #ecd6b6, var(--hide));
+}
+
+.sa-camel-tail {
+  position: absolute;
+  left: 20px;
+  top: 58px;
+  width: 4px;
+  height: 30px;
+  border-radius: 999px;
+  background: #c9a57c;
+  transform-origin: 50% 0;
+  rotate: 14deg;
+  animation: sa-tail 8s ease-in-out var(--d) infinite;
+}
+.sa-camel-tail::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: #b99671;
+}
+
+@keyframes sa-tail {
+  0%, 70%, 100% { rotate: 14deg; }
+  76%, 86% { rotate: 28deg; }
+  81% { rotate: 4deg; }
+}
+
+/* The neck leans forward from the front of the body and nods slowly; the head sits on top. */
+.sa-camel-neck {
+  position: absolute;
+  left: 106px;
+  bottom: 76px;
+  width: 18px;
+  height: 56px;
+  border-radius: 9px;
+  background: var(--hide);
+  transform-origin: 50% 100%;
+  rotate: 28deg;
+  animation: sa-nod 10s ease-in-out var(--d) infinite;
+}
+
+@keyframes sa-nod {
+  0%, 60%, 100% { rotate: 28deg; }
+  70%, 82% { rotate: 34deg; }
+}
+
+.sa-camel-head {
+  position: absolute;
+  left: -2px;
+  top: -8px;
+  width: 42px;
+  height: 19px;
+  border-radius: 50% 60% 44% 50% / 60% 60% 40% 40%;
+  background: #e5c59e;
+  transform-origin: 15% 50%;
+  rotate: -28deg;
+}
+
+.sa-camel-ear {
+  position: absolute;
+  left: 6px;
+  top: -5px;
+  width: 6px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d2ae86;
+  rotate: -20deg;
+}
+
+/* A sleepy eye under a heavy lid. */
+.sa-camel-eye {
+  position: absolute;
+  left: 15px;
+  top: 4px;
+  width: 7px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(#cfa983 45%, transparent 45%), radial-gradient(circle at 50% 65%, #3f464e 0 2px, #f6efe4 2.4px);
+  animation: sa-blink 9s 2s infinite;
+}
+
+@keyframes sa-blink {
+  0%, 94%, 100% { scale: 1 1; }
+  96% { scale: 1 0.15; }
+}
+
+/* The lower lip, chewing. */
+.sa-camel-jaw {
+  position: absolute;
+  right: 3px;
+  bottom: -3px;
+  width: 16px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d8b58c;
+  animation: sa-chew 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes sa-chew {
+  from { translate: -1px 0; }
+  to { translate: 2px 1px; }
+}
+
+/* ---- fennec fox ------------------------------------------------------------------- */
+
+.sa-fox-spot {
+  position: absolute;
+  left: calc(var(--x) - 45px);
+  bottom: 7%;
+}
+/* On the right it is mirrored, so its tail always curls out toward its screen edge. */
+.sa-side-right.sa-fox-spot {
+  --flip: -1;
+}
+
+/* Sitting, front-facing, about 90px by 112px. */
+.sa-fox {
+  --coat: #efcfae;
+  position: relative;
+  width: 90px;
+  height: 112px;
+}
+
+.sa-fox-tail {
+  position: absolute;
+  left: 52px;
+  bottom: 0;
+  width: 62px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #e8c39f 68%, #f8eee2 68%);
+  transform-origin: 10% 50%;
+  rotate: -8deg;
+  animation: sa-swish 9s ease-in-out var(--d) infinite;
+}
+
+@keyframes sa-swish {
+  0%, 70%, 100% { rotate: -8deg; }
+  76%, 86% { rotate: -20deg; }
+  81% { rotate: -2deg; }
+}
+
+.sa-fox-body {
+  position: absolute;
+  left: 17px;
+  bottom: 0;
+  width: 56px;
+  height: 64px;
+  border-radius: 46% 46% 42% 42% / 58% 58% 42% 42%;
+  background: radial-gradient(ellipse at 50% 30%, #f3dbc0, #e8c39f 75%);
+}
+
+.sa-fox-chest {
+  position: absolute;
+  left: 15px;
+  top: 8px;
+  width: 26px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f8eee2;
+}
+
+/* Front legs straight down in front of the chest; each turns around its shoulder. */
+.sa-fox-leg {
+  position: absolute;
+  bottom: 0;
+  width: 11px;
+  height: 36px;
+  border-radius: 999px;
+  background: #e5be9a;
+  transform-origin: 50% 4px;
+}
+.sa-fox-leg-left { left: 30px; }
+.sa-fox-leg-right { right: 30px; }
+
+.sa-fox-head {
+  position: absolute;
+  left: 22px;
+  bottom: 56px;
+  width: 46px;
+  height: 38px;
+  border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+  background: var(--coat);
+}
+
+/* The big ears, pale inside; the right one twitches now and then. */
+.sa-fox-ear {
+  position: absolute;
+  bottom: 22px;
+  width: 22px;
+  height: 42px;
+  border-radius: 50% 50% 40% 40% / 85% 85% 15% 15%;
+  background: radial-gradient(ellipse 30% 45% at 50% 60%, #f6dccb 90%, var(--coat));
+  transform-origin: 50% 100%;
+}
+.sa-fox-ear-left { left: -6px; rotate: -24deg; }
+.sa-fox-ear-right {
+  right: -6px;
+  rotate: 24deg;
+  animation: sa-twitch 11s ease-in-out var(--d) infinite;
+}
+
+@keyframes sa-twitch {
+  0%, 80%, 86%, 100% { rotate: 24deg; }
+  83% { rotate: 36deg; }
+}
+
+.sa-fox-face {
+  position: absolute;
+  inset: 0;
+}
+
+.sa-fox-eyes {
+  position: absolute;
+  top: 14px;
+  left: 11px;
+  right: 11px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sa-fox-eye {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 1px, #3f464e 1.4px);
+  animation: sa-blink 9s 3s infinite;
+}
+
+.sa-fox-muzzle {
+  position: absolute;
+  left: calc(50% - 12px);
+  bottom: 2px;
+  width: 24px;
+  height: 15px;
+  border-radius: 50%;
+  background: #f8eee2;
+}
+
+.sa-fox-nose {
+  position: absolute;
+  left: calc(50% - 3.5px);
+  bottom: 11px;
+  width: 7px;
+  height: 5px;
+  border-radius: 40% 40% 55% 55%;
+  background: #6f5d50;
+}
+
+/* ---- jerboas ------------------------------------------------------------------------ */
+
+/* Jerboas are tiny, so their spot is drawn a little larger than the other animals. */
+.sa-jerboa-spot {
+  scale: calc(var(--flip) * var(--k) * 1.4) calc(var(--k) * 1.4);
+  position: absolute;
+  left: calc(var(--x) - 46px);
+  bottom: 7%;
+  width: 92px;
+  height: 60px;
+}
+
+/* Side view, facing right, about 40px by 50px; its tail reaches far back. */
+.sa-jerboa {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 40px;
+  height: 50px;
+  animation: sa-hop var(--dur) linear var(--d) infinite;
+}
+.sa-jerboa-1 {
+  left: 50px;
+  scale: 0.88;
+  transform-origin: 50% 100%;
+}
+
+/* Two quick hops on the spot now and then. */
+@keyframes sa-hop {
+  0%, 78%, 84%, 90%, 100% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  81%, 87% {
+    transform: translateY(-16px);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+}
+
+.sa-jerboa-tail {
+  position: absolute;
+  left: -28px;
+  bottom: 9px;
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background: #d9bc94;
+  transform-origin: 100% 50%;
+  rotate: -12deg;
+}
+/* The black-and-white tuft at the tip. */
+.sa-jerboa-tail::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: -3px;
+  width: 11px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f8f1e6 45%, #6f625a 45%);
+}
+
+.sa-jerboa-foot {
+  position: absolute;
+  left: 4px;
+  bottom: 0;
+  width: 22px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e3c7a0;
+}
+
+.sa-jerboa-body {
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  width: 24px;
+  height: 22px;
+  border-radius: 50% 50% 45% 45%;
+  background:
+    radial-gradient(ellipse 40% 34% at 62% 78%, #f8f0e4 95%, transparent),
+    radial-gradient(ellipse at 45% 30%, #f1dfc2, #e6c9a0 75%);
+}
+
+.sa-jerboa-head {
+  position: absolute;
+  left: 21px;
+  bottom: 19px;
+  width: 18px;
+  height: 15px;
+  border-radius: 50% 58% 45% 50%;
+  background: #ecd4b0;
+}
+
+.sa-jerboa-eye {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff 0 0.8px, #2f3439 1.2px);
+  animation: sa-blink 8s 1s infinite;
+}
+
+/* Tall ears, pink inside; the far one is a shade darker. */
+.sa-jerboa-ear {
+  position: absolute;
+  left: 22px;
+  bottom: 30px;
+  width: 7px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 30% 40% at 50% 45%, #f2d2c6 90%, #e3c7a0);
+  transform-origin: 50% 100%;
+  rotate: -10deg;
+}
+.sa-jerboa-ear-far {
+  left: 18px;
+  rotate: -26deg;
+  background: #d9bc94;
+}
+
+/* A tiny arm hanging from the chest. */
+.sa-jerboa-arm {
+  position: absolute;
+  left: 24px;
+  bottom: 6px;
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d2b38b;
+  transform-origin: 50% 1px;
+  rotate: -20deg;
+}
+
+/* ---- phones: smaller animals and corners, so the content stays readable ---------------- */
+
+@media (max-width: 640px) {
+  .sa-scene {
+    --k: 0.8;
+  }
+  .sa-corner {
+    scale: 0.55;
+  }
+  .sa-corner-right {
+    scale: -0.55 0.55;
+  }
+}
+
+/* ---- calm mode -------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-scene *,
+  .sa-scene *::before,
+  .sa-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sa-dust {
+    opacity: 0.5;
+  }
+}
+
+/* ---- thumbs-up -------------------------------------------------------------------- */
+
+/* thumbsUp() adds .sa-cheer to the scene: the camel lifts a front leg straight out and its hoof
+   closes into a fist, the fennec raises a front paw beside its head and the jerboas raise a tiny
+   arm. Each fist is turned back against its limb's rotation so the thumb points straight up;
+   once up, it pumps twice. thumbsDown() takes the class away again and everyone goes back to
+   what they were doing. */
+
+/* Camel. */
+.sa-camel-leg-wave {
+  transition: rotate 0.6s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+.sa-scene.sa-cheer .sa-camel-leg-wave {
+  rotate: -118deg;
+  animation: sa-camel-pump 0.6s ease-in-out 0.65s 2;
+}
+
+@keyframes sa-camel-pump {
+  50% { rotate: -100deg; }
+}
+
+.sa-camel-fist {
+  position: absolute;
+  left: calc(50% - 9px);
+  top: calc(100% - 9px);
+  width: 18px;
+  height: 16px;
+  border-radius: 6px;
+  background: #b99a78;
+  rotate: 118deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.sa-camel-fist::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: calc(100% - 5px);
+  width: 7px;
+  height: 13px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+}
+.sa-scene.sa-cheer .sa-camel-fist {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.4s;
+}
+
+/* Fennec fox: the right front paw comes up beside its head. */
+.sa-fox-leg-right {
+  transition:
+    rotate 0.55s cubic-bezier(0.3, 1.4, 0.6, 1),
+    height 0.4s ease;
+}
+.sa-scene.sa-cheer .sa-fox-leg-right {
+  z-index: 1;
+  height: 46px;
+  rotate: -128deg;
+  transition-delay: 0.1s;
+  animation: sa-fox-pump 0.6s ease-in-out 0.65s 2;
+}
+
+@keyframes sa-fox-pump {
+  50% { rotate: -112deg; }
+}
+
+.sa-fox-fist {
+  position: absolute;
+  left: calc(50% - 9px);
+  top: calc(100% - 9px);
+  width: 18px;
+  height: 16px;
+  border-radius: 6px;
+  background: #ddb48f;
+  rotate: 128deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.sa-fox-fist::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: calc(100% - 5px);
+  width: 7px;
+  height: 13px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+}
+.sa-scene.sa-cheer .sa-fox-fist {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.4s;
+}
+
+/* Jerboas: the tiny arm reaches forward, clear of the face, with the thumb up. */
+.sa-jerboa-arm {
+  transition:
+    rotate 0.5s cubic-bezier(0.3, 1.4, 0.6, 1),
+    height 0.4s ease,
+    width 0.4s ease;
+}
+.sa-scene.sa-cheer .sa-jerboa-arm {
+  width: 4px;
+  height: 17px;
+  rotate: 258deg;
+  transition-delay: 0.15s;
+  animation: sa-jerboa-pump 0.6s ease-in-out 0.7s 2;
+}
+.sa-cheer .sa-jerboa-1 .sa-jerboa-arm { transition-delay: 0.3s; }
+
+@keyframes sa-jerboa-pump {
+  50% { rotate: 240deg; }
+}
+
+.sa-jerboa-fist {
+  position: absolute;
+  left: calc(50% - 4.5px);
+  top: calc(100% - 4px);
+  width: 9px;
+  height: 8px;
+  border-radius: 3px;
+  background: #c9a882;
+  rotate: -258deg;
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+.sa-jerboa-fist::after {
+  content: "";
+  position: absolute;
+  left: 0.5px;
+  bottom: calc(100% - 2.5px);
+  width: 4px;
+  height: 7px;
+  border-radius: 999px;
+  background: inherit;
+  transform-origin: 50% 100%;
+  rotate: -14deg;
+}
+.sa-scene.sa-cheer .sa-jerboa-fist {
+  scale: 1;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1) 0.45s;
+}
